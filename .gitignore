@@ -12,3 +12,6 @@ yarn-error.log*
 diff*.txt
 *.html
 *.tsbuildinfo
+.neon
+skills-lock.json
+
