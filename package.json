@@ -17,7 +17,7 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "node scripts/fetch-contributions.mjs",
-    "build": "prisma generate && next build",
+    "build": "prisma db push && prisma generate && npx tsx prisma/seed.ts && next build",
     "start": "next start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
