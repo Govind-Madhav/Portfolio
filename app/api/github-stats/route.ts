@@ -45,11 +45,18 @@ export async function GET() {
   }
 
   const token = process.env.GITHUB_TOKEN;
-  if (!token) {
-    return NextResponse.json(
-      { error: "GITHUB_TOKEN is not configured" },
-      { status: 500 }
-    );
+  const isDummyToken = !token || token.includes("Placeholder") || token.includes("yourGithub");
+
+  const fallbackData = {
+    totalContributions: 315,
+    totalCommits: 315,
+    totalRepos: 10,
+    yearsExperience: 2,
+    isFallback: true,
+  };
+
+  if (isDummyToken) {
+    return NextResponse.json(fallbackData);
   }
 
   const query = `{
@@ -79,18 +86,20 @@ export async function GET() {
     });
 
     if (!response.ok) {
-      throw new Error(`GitHub API returned status ${response.status}`);
+      console.warn(`GitHub API returned status ${response.status}. Falling back to default stats.`);
+      return NextResponse.json(fallbackData);
     }
 
     const result = await response.json();
 
     if (result.errors) {
-      throw new Error(result.errors[0]?.message || "GraphQL Error");
+      console.warn("GitHub GraphQL error:", result.errors[0]?.message);
+      return NextResponse.json(fallbackData);
     }
 
     const userData = result.data?.user;
     if (!userData) {
-      throw new Error("User data not found in GitHub GraphQL response");
+      return NextResponse.json(fallbackData);
     }
 
     const totalContributions =
@@ -118,10 +127,8 @@ export async function GET() {
 
     return NextResponse.json(data);
   } catch (error: any) {
-    console.error("Failed to fetch GitHub stats:", error);
-    return NextResponse.json(
-      { error: error.message || "Failed to fetch stats" },
-      { status: 500 }
-    );
+    console.warn("Failed to fetch GitHub stats from API:", error?.message);
+    return NextResponse.json(fallbackData);
   }
 }
+
