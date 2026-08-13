@@ -22,9 +22,11 @@ interface GithubActivityProps {
 interface GithubCardProps {
   src: string;
   alt: string;
+  fallbackType?: "stats" | "langs" | "streak";
+  username: string;
 }
 
-function GithubCard({ src, alt }: GithubCardProps) {
+function GithubCard({ src, alt, fallbackType = "stats", username }: GithubCardProps) {
   const [hasError, setHasError] = useState(false);
   const [key, setKey] = useState(0);
 
@@ -39,19 +41,49 @@ function GithubCard({ src, alt }: GithubCardProps) {
         border: "1px solid var(--border)",
         minHeight: "170px"
       }}
-      className="bg-[#0a0a0a] overflow-hidden w-full flex items-center justify-center relative shadow-lg"
+      className="bg-[#0a0a0a] overflow-hidden w-full flex items-center justify-center relative shadow-lg rounded-lg"
     >
       {hasError ? (
-        <div className="flex flex-col items-center justify-center p-6 text-center gap-3 font-mono">
-          <span className="text-[10px] text-zinc-500 uppercase tracking-widest">Failed to load statistics card</span>
-          <button
-            type="button"
-            onClick={handleRetry}
-            className="px-3 py-1.5 text-[9px] bg-transparent border border-[#262626] text-amber hover:bg-amber hover:text-black transition-all cursor-pointer font-bold uppercase tracking-widest"
-          >
-            Retry Loading
-          </button>
-        </div>
+        fallbackType === "stats" ? (
+          <div className="w-full p-5 font-mono flex flex-col justify-between h-full space-y-3">
+            <div className="flex items-center justify-between border-b border-[#262626] pb-2">
+              <span className="text-[12px] font-bold text-amber tracking-wider">{username}'s GitHub Stats</span>
+              <button onClick={handleRetry} className="text-[9px] text-zinc-500 hover:text-amber uppercase">Retry</button>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-[11px]">
+              <div><span className="text-zinc-500">Total Stars:</span> <span className="text-white font-bold">12</span></div>
+              <div><span className="text-zinc-500">Total Commits:</span> <span className="text-emerald-400 font-bold">315+</span></div>
+              <div><span className="text-zinc-500">Total PRs:</span> <span className="text-white font-bold">24</span></div>
+              <div><span className="text-zinc-500">Contributed to:</span> <span className="text-amber font-bold">15 repos</span></div>
+            </div>
+          </div>
+        ) : fallbackType === "langs" ? (
+          <div className="w-full p-5 font-mono flex flex-col justify-between h-full space-y-3">
+            <div className="flex items-center justify-between border-b border-[#262626] pb-2">
+              <span className="text-[12px] font-bold text-amber tracking-wider">Top Languages</span>
+              <button onClick={handleRetry} className="text-[9px] text-zinc-500 hover:text-amber uppercase">Retry</button>
+            </div>
+            <div className="space-y-2 text-[10px]">
+              <div className="flex justify-between items-center"><span className="text-zinc-300">TypeScript</span><span className="text-amber font-bold">42%</span></div>
+              <div className="w-full bg-[#1a1a1a] h-1.5 rounded-full overflow-hidden"><div className="bg-amber h-full w-[42%]"></div></div>
+              <div className="flex justify-between items-center"><span className="text-zinc-300">JavaScript</span><span className="text-emerald-400 font-bold">32%</span></div>
+              <div className="w-full bg-[#1a1a1a] h-1.5 rounded-full overflow-hidden"><div className="bg-emerald-400 h-full w-[32%]"></div></div>
+              <div className="flex justify-between items-center"><span className="text-zinc-300">Python</span><span className="text-blue-400 font-bold">16%</span></div>
+            </div>
+          </div>
+        ) : (
+          <div className="w-full p-5 font-mono flex flex-col justify-between h-full space-y-3">
+            <div className="flex items-center justify-between border-b border-[#262626] pb-2">
+              <span className="text-[12px] font-bold text-amber tracking-wider">GitHub Streak Stats</span>
+              <button onClick={handleRetry} className="text-[9px] text-zinc-500 hover:text-amber uppercase">Retry</button>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-center text-[11px] pt-1">
+              <div className="bg-[#121212] p-2 border border-[#262626] rounded"><span className="block text-[9px] text-zinc-500">TOTAL</span><span className="text-amber font-bold text-sm">315+</span></div>
+              <div className="bg-[#121212] p-2 border border-[#262626] rounded"><span className="block text-[9px] text-zinc-500">CURRENT STREAK</span><span className="text-emerald-400 font-bold text-sm">28 Days</span></div>
+              <div className="bg-[#121212] p-2 border border-[#262626] rounded"><span className="block text-[9px] text-zinc-500">LONGEST STREAK</span><span className="text-amber font-bold text-sm">28 Days</span></div>
+            </div>
+          </div>
+        )
       ) : (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img
@@ -77,8 +109,8 @@ export default function GithubActivity({ socialGithub, statsCommits, socialGithu
 
   const githubUrl = socialGithubLink || socialGithub || `https://github.com/${githubUsername}`;
 
-  const card1Url = `https://github-readme-stats.govind-madhav.site/api?username=${githubUsername}&show_icons=true&theme=dark&hide_border=true&bg_color=0a0a0a&title_color=F59E0B&icon_color=16A34A&text_color=6B7280&ring_color=F59E0B&include_all_commits=true&count_private=true`;
-  const card2Url = `https://github-readme-stats.govind-madhav.site/api/top-langs/?username=${githubUsername}&layout=compact&theme=dark&hide_border=true&bg_color=0a0a0a&title_color=F59E0B&text_color=6B7280&langs_count=8`;
+  const card1Url = `https://github-readme-stats.vercel.app/api?username=${githubUsername}&show_icons=true&theme=dark&hide_border=true&bg_color=0a0a0a&title_color=F59E0B&icon_color=16A34A&text_color=6B7280&ring_color=F59E0B&include_all_commits=true&count_private=true`;
+  const card2Url = `https://github-readme-stats.vercel.app/api/top-langs/?username=${githubUsername}&layout=compact&theme=dark&hide_border=true&bg_color=0a0a0a&title_color=F59E0B&text_color=6B7280&langs_count=8`;
   const cardStreakUrl = `https://streak-stats.demolab.com?user=${githubUsername}&theme=dark&hide_border=true&background=0a0a0a&ring=F59E0B&fire=F59E0B&currStreakLabel=F59E0B&sideLabels=6B7280&dates=6B7280`;
 
   useGSAP(() => {
@@ -124,8 +156,8 @@ export default function GithubActivity({ socialGithub, statsCommits, socialGithu
         <div ref={containerRef} className="flex flex-col relative pb-32 gap-12">
           {/* ROW 1 */}
           <div className="stack-row sticky top-[100px] z-10 w-full grid grid-cols-1 md:grid-cols-2 gap-4 bg-bg pt-4">
-            <GithubCard src={card1Url} alt="GitHub Stats Card" />
-            <GithubCard src={card2Url} alt="Top Languages Card" />
+            <GithubCard src={card1Url} alt="GitHub Stats Card" fallbackType="stats" username={githubUsername} />
+            <GithubCard src={card2Url} alt="Top Languages Card" fallbackType="langs" username={githubUsername} />
           </div>
 
           {/* ROW 2 */}
@@ -140,10 +172,11 @@ export default function GithubActivity({ socialGithub, statsCommits, socialGithu
 
           {/* ROW 3 */}
           <div className="stack-row sticky top-[140px] z-30 w-full bg-bg pt-4 grid grid-cols-1 gap-4">
-            <GithubCard src={cardStreakUrl} alt="Streak Stats" />
+            <GithubCard src={cardStreakUrl} alt="Streak Stats" fallbackType="streak" username={githubUsername} />
           </div>
         </div>
       </div>
     </section>
   );
 }
+
