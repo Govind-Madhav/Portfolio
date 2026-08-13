@@ -8,7 +8,8 @@ export const getGithubRepoData = unstable_cache(
           Authorization: `token ${process.env.GITHUB_TOKEN}`
         } : {},
         next: { revalidate: 3600 }
-      });
+      } as RequestInit);
+
       if (!response.ok) {
         throw new Error(`GitHub API returned ${response.status}`);
       }

@@ -21,7 +21,7 @@ export const fileRouter = {
       return { user: session.user.email ?? "admin" };
     })
     .onUploadComplete(({ file }) => {
-      return { url: file.ufsUrl };
+      return { url: (file as any).ufsUrl || file.url };
     }),
 
   photoUploader: f({ image: { maxFileSize: "16MB", maxFileCount: 20 } })
@@ -31,7 +31,7 @@ export const fileRouter = {
       return { user: session.user.email ?? "admin" };
     })
     .onUploadComplete(({ file }) => {
-      return { url: file.ufsUrl };
+      return { url: (file as any).ufsUrl || file.url };
     }),
 } satisfies FileRouter;
 
