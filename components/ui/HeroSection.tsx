@@ -107,12 +107,12 @@ export default function HeroSection({
       <div className="max-w-[1536px] mx-auto px-6 lg:px-12 w-full flex items-center relative overflow-visible min-h-[calc(100vh-160px)] h-auto md:h-[78vh] max-h-[900px]">
         
         {/* Left Side: Typography & CTA */}
-        <div className="w-full md:w-[48%] lg:w-[50%] flex flex-col justify-center py-8 md:py-0 text-left min-h-[calc(100vh-160px)] h-auto md:h-[78vh] relative z-20 md:pr-6 lg:pr-10">
+        <div className="w-full md:w-[52%] lg:w-[55%] flex flex-col justify-center py-8 md:py-0 text-left min-h-[calc(100vh-160px)] h-auto md:h-[78vh] relative z-20 md:pr-2 lg:pr-4">
 
           {/* Main Heading */}
           <h1 
             ref={solidH1Ref}
-            className="font-syne font-extrabold text-[clamp(1.8rem,8.5vw,3.6rem)] md:text-[clamp(2.2rem,3.2vw,3.6rem)] lg:text-[clamp(2.5rem,3.5vw,4.2rem)] xl:text-[clamp(2.8rem,3.8vw,4.6rem)] leading-[0.95] tracking-tighter uppercase flex flex-col cursor-default select-none relative w-full max-w-full"
+            className="font-syne font-extrabold text-[clamp(1.8rem,8.5vw,3.6rem)] md:text-[clamp(2.8rem,4.2vw,4.6rem)] lg:text-[clamp(3.2rem,4.5vw,5.2rem)] xl:text-[clamp(3.5rem,4.7vw,5.6rem)] leading-[0.95] tracking-tight uppercase flex flex-col cursor-default select-none relative w-full"
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             style={{
