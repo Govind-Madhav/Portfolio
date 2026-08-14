@@ -107,12 +107,12 @@ export default function HeroSection({
       <div className="max-w-[1536px] mx-auto px-6 lg:px-12 w-full flex items-center relative overflow-visible min-h-[calc(100vh-160px)] h-auto md:h-[78vh] max-h-[900px]">
         
         {/* Left Side: Typography & CTA */}
-        <div className="w-full md:w-[55%] flex flex-col justify-center py-8 md:py-0 text-left min-h-[calc(100vh-160px)] h-auto md:h-[78vh] relative z-20">
+        <div className="w-full md:w-[50%] lg:w-[52%] flex flex-col justify-center py-8 md:py-0 text-left min-h-[calc(100vh-160px)] h-auto md:h-[78vh] relative z-20 md:pr-4 lg:pr-8">
 
           {/* Main Heading */}
           <h1 
             ref={solidH1Ref}
-            className="font-syne font-extrabold text-[clamp(1.8rem,8.5vw,3.6rem)] md:text-[clamp(3.5rem,8vw,7rem)] leading-[0.95] tracking-tight uppercase flex flex-col cursor-default select-none relative w-full"
+            className="font-syne font-extrabold text-[clamp(1.8rem,8.5vw,3.6rem)] md:text-[clamp(2.5rem,4.5vw,4.8rem)] lg:text-[clamp(2.8rem,4.8vw,5.4rem)] xl:text-[clamp(3.2rem,5vw,5.8rem)] leading-[0.95] tracking-tight uppercase flex flex-col cursor-default select-none relative w-full"
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             style={{
