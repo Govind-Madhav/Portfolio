@@ -138,7 +138,7 @@ export default function HeroSection({
           {/* Name & Border Line */}
           <div className="mt-8 pl-3 border-l-[3px] border-amber hero-anim-item">
             <span className="font-inter font-medium text-[14px] text-text-muted tracking-[0.1em]">
-              — {siteName || "Govind Madhav"}
+              {siteName || "Govind Madhav"}
             </span>
           </div>
 
