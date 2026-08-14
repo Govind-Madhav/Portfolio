@@ -104,10 +104,10 @@ export default function HeroSection({
       <div className="absolute inset-0 bg-grid opacity-[0.2] pointer-events-none -z-10" />
 
       {/* Main Container */}
-      <div className="max-w-[1536px] mx-auto px-6 lg:px-12 w-full flex items-center relative overflow-visible h-[calc(100vh-160px)] md:h-[78vh] max-h-[900px]">
+      <div className="max-w-[1536px] mx-auto px-6 lg:px-12 w-full flex items-center relative overflow-visible min-h-[calc(100vh-160px)] h-auto md:h-[78vh] max-h-[900px]">
         
         {/* Left Side: Typography & CTA */}
-        <div className="w-full md:w-[55%] flex flex-col justify-center py-12 md:py-0 text-left h-[calc(100vh-160px)] md:h-[78vh] relative z-20">
+        <div className="w-full md:w-[55%] flex flex-col justify-center py-8 md:py-0 text-left min-h-[calc(100vh-160px)] h-auto md:h-[78vh] relative z-20">
 
           {/* Main Heading */}
           <h1 

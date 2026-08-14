@@ -94,7 +94,7 @@ export default async function Footer() {
   ].filter(Boolean) as { label: string; href: string; icon: React.ReactNode }[];
 
   return (
-    <footer className="w-full relative z-10">
+    <footer className="w-full relative z-10 pb-20 md:pb-0">
       {/* PART 1: Top content row */}
       <div
         className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-12"

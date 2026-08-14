@@ -60,7 +60,7 @@ export default function ProjectsGrid({ projects }: { projects: ProjectCardData[]
         {/* Filter Bar and View Toggle Container */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
           {/* Filter Bar */}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-nowrap md:flex-wrap gap-2 max-w-full overflow-x-auto scrollbar-none pb-1">
             <button
               type="button"
               onClick={() => setActiveTag(null)}

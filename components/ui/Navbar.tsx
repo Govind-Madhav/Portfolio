@@ -518,7 +518,7 @@ export default function Navbar({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.95 }}
               transition={{ duration: 0.2 }}
-              className="absolute bottom-[80px] left-4 right-4 p-4 rounded-3xl"
+              className="absolute bottom-[80px] left-4 right-4 p-4 rounded-3xl max-h-[70vh] overflow-y-auto scrollbar-none"
               style={{
                 background: "rgba(10, 10, 10, 0.75)",
                 backdropFilter: "blur(24px)",
@@ -566,7 +566,7 @@ export default function Navbar({
             className="absolute inset-0 z-0 rounded-t-3xl"
             animate={{
               clipPath: (() => {
-                const w = windowWidth;
+                const w = Math.max(windowWidth || 390, 320);
                 const activeIndex = LINKS.slice(0, 4).findIndex(l => pathname === l.href);
                 const targetIndex = activeIndex !== -1 ? activeIndex : (open ? 4 : 2.5);
                 const isVisible = activeIndex !== -1 || open;

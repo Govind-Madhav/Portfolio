@@ -148,11 +148,11 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
             </span>
           </div>
           
-          <h2 className="skills-header-anim font-syne font-bold text-6xl md:text-8xl lg:text-[130px] text-white tracking-tighter leading-[0.9] uppercase mb-8">
+          <h2 className="skills-header-anim font-syne font-bold text-4xl sm:text-6xl md:text-8xl lg:text-[130px] text-white tracking-tighter leading-[0.9] uppercase mb-8 break-words">
             Skills &<br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-500 to-orange-600">Expertise</span>
           </h2>
           
-          <p className="skills-header-anim text-zinc-400 font-inter text-lg md:text-xl max-w-2xl leading-relaxed">
+          <p className="skills-header-anim text-zinc-400 font-inter text-base sm:text-lg md:text-xl max-w-2xl leading-relaxed">
             I craft digital experiences using a curated stack of modern technologies. From scalable backends to pixel-perfect frontends, here is the machinery powering my work.
           </p>
         </div>
@@ -170,8 +170,8 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
                 
                 {/* Sticky Left Column */}
                 <div className="lg:w-5/12">
-                  <div className="sticky top-32 z-20 pr-4">
-                    <h3 className="category-title-gsap font-syne font-bold text-4xl md:text-5xl lg:text-5xl xl:text-6xl text-white uppercase tracking-tighter mb-6 break-words" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+                  <div className="sticky top-20 lg:top-32 z-20 pr-4">
+                    <h3 className="category-title-gsap font-syne font-bold text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl text-white uppercase tracking-tighter mb-6 break-words" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
                       <EncryptedText text={category} />
                     </h3>
                     <div className="h-[2px] w-full bg-gradient-to-r from-amber-500/50 to-transparent" />
@@ -191,14 +191,14 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
                   {categorySkills.map((skill, index) => (
                     <div 
                       key={skill.id}
-                      className="skill-card-gsap group sticky rounded-3xl p-8 transition-colors duration-500 overflow-hidden shadow-2xl backdrop-blur-md"
+                      className="skill-card-gsap group sticky rounded-3xl p-5 sm:p-8 transition-colors duration-500 overflow-hidden shadow-2xl backdrop-blur-md"
                       style={{ 
                         '--brand-color': skill.color || '#F59E0B',
                         backgroundColor: `color-mix(in srgb, var(--brand-color) 12%, #080808)`,
                         borderColor: `color-mix(in srgb, var(--brand-color) 30%, transparent)`,
                         borderWidth: '1px',
                         borderStyle: 'solid',
-                        top: `calc(140px + ${index * 16}px)`,
+                        top: `calc(90px + ${index * 12}px)`,
                       } as React.CSSProperties}
                     >
                       {/* Premium Hover Gradient Background - intensifies the color on hover */}
