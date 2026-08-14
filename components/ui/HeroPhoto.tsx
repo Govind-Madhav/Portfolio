@@ -85,7 +85,7 @@ export default function HeroPhoto({ src, alt }: HeroPhotoProps) {
     // Always right-align: on mobile the portrait acts as atmospheric background
     // with face peeking from right side, matching desktop language
     octx.clearRect(0, 0, w, h);
-    const rect = getContainBottomRect(w, h, img.width, img.height, true);
+    const rect = getContainBottomRect(w, h, img.width, img.height, false);
     octx.drawImage(img, rect.dx, rect.dy, rect.dw, rect.dh);
 
     const currentStrength = strength.current;
