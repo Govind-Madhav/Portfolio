@@ -314,7 +314,7 @@ export default async function AboutPage() {
                   src={avatarUrl}
                   alt={siteName}
                   fill
-                  className="object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-700"
+                  className="object-cover object-top transition-all duration-700 hover:scale-105"
                   priority
                   unoptimized={true}
                 />
