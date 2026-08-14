@@ -38,7 +38,11 @@ const DEFAULTS: SettingsInput = {
 
 const defaultStackJSON = JSON.stringify([
   {
-    domain: "Backend & Cloud",
+    domain: "Cloud & DevOps",
+    skills: ["AWS", "Docker", "Terraform", "Jenkins", "Linux", "Tailscale", "Nginx"],
+  },
+  {
+    domain: "Backend & Systems",
     skills: ["Java", "Spring Boot", "Node.js", "Express", "NestJS", "C++"],
   },
   {
@@ -46,21 +50,17 @@ const defaultStackJSON = JSON.stringify([
     skills: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
   },
   {
-    domain: "Databases & Caching",
-    skills: ["PostgreSQL", "Redis", "MongoDB", "Prisma", "Docker", "Kafka"],
-  },
-  {
-    domain: "Tools & DevOps",
-    skills: ["Git", "Bash", "Nginx", "Tailscale"],
+    domain: "Databases & Architecture",
+    skills: ["PostgreSQL", "Redis", "MongoDB", "Prisma", "Kafka", "Git"],
   },
 ]);
 
 const ABOUT_DEFAULTS: AboutInput = {
-  about_hero_tagline: "MCA student specializing in Cloud Computing & Distributed Systems. Building scalable digital platforms, event-driven backends, and applied AI solutions.",
+  about_hero_tagline: "MCA student specializing in Cloud Computing at Jain University, Bengaluru. Growing from someone who writes software into an engineer who understands the systems behind it.",
   about_avatar_url: "/profile-photo.png",
-  about_story: "I am a cloud software engineer passionate about building resilient backends, distributed systems, and modern digital experiences.\n\nCurrently pursuing my **Master of Computer Applications (MCA) specializing in Cloud Computing** at Jain University, Bengaluru, I focus on cloud-native infrastructure, high-throughput microservices, event-driven architectures, and applied AI solutions.\n\nMy engineering journey spans architecting full-stack web platforms with Next.js & Spring Boot/Node.js backends, database optimization using PostgreSQL & Redis, and containerized deployments using Docker.",
-  about_currently: "Pursuing MCA in Cloud Computing at Jain University, Bengaluru while building cloud-native microservices, link infrastructure analytics, and AI-assisted developer tools.",
-  about_beyond_code: "Beyond writing code and designing backend architectures, I am deeply passionate about technology platforms that foster collaboration between academia and industry. I have coordinated planning and logistics for major technical festivals, hackathons, and developer workshops.",
+  about_story: "My journey into technology started with a **Bachelor of Computer Applications (BCA)**, where I built my foundation in programming, databases, software development, and computer science. It was during those years that I realized I didn't just enjoy writing code — I enjoyed understanding how the pieces behind software fit together.\n\nAfter completing my BCA, I chose to continue that journey with a **Master of Computer Applications (MCA) specializing in Cloud Computing at Jain University, Bengaluru**. Moving from BCA to MCA has been less about simply earning another degree and more about discovering where I want to take my engineering career.\n\nDuring my MCA, my interests gradually expanded beyond application development into **cloud computing, infrastructure, DevOps, cybersecurity, distributed systems, and AI**. I started working with technologies such as AWS, Docker, Terraform, Jenkins, Linux, Spring Boot, React, databases, and networking — building projects and labs that helped me understand how software actually runs in the real world.\n\nOutside technology, I enjoy **travelling, reading fiction novels, and manga**. I like discovering new places and getting lost in stories just as much as I enjoy getting lost in a difficult technical problem.\n\nI'm still building my path, but the direction has become clear: **to grow from someone who writes software into an engineer who understands the systems behind it.**",
+  about_currently: "Pursuing my MCA specializing in Cloud Computing at Jain University, Bengaluru while building projects with AWS, Docker, Terraform, Jenkins, Linux, Spring Boot, React, and distributed databases.",
+  about_beyond_code: "Outside technology, I enjoy travelling, reading fiction novels, and manga. I like discovering new places and getting lost in stories just as much as I enjoy getting lost in a difficult technical problem.",
   about_cta_text: "Let's build something impactful together.",
   about_cta_email: "govindmadhav003@gmail.com",
   about_stack: defaultStackJSON,

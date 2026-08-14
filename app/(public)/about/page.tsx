@@ -36,9 +36,17 @@ import {
   SiJavascript,
   SiNginx,
   SiTailscale,
+  SiTerraform,
+  SiJenkins,
+  SiLinux,
 } from "react-icons/si";
+import { FaAws } from "react-icons/fa6";
 
 const techIcons: Record<string, React.ReactNode> = {
+  "AWS": <FaAws />,
+  "Terraform": <SiTerraform />,
+  "Jenkins": <SiJenkins />,
+  "Linux": <SiLinux />,
   "Next.js": <SiNextdotjs />,
   "React": <SiReact />,
   "TypeScript": <SiTypescript />,
