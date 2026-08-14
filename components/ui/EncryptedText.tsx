@@ -8,7 +8,7 @@ const CHARS = "!<>-_\\\\/[]{}—=+*^?#________";
 export default function EncryptedText({ text, className = "" }: { text: string; className?: string }) {
   const [displayText, setDisplayText] = useState("");
   const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const isInView = useInView(ref, { once: true, margin: "0px" });
 
   useEffect(() => {
     if (!isInView) return;
@@ -39,7 +39,7 @@ export default function EncryptedText({ text, className = "" }: { text: string; 
 
   return (
     <span ref={ref} className={className}>
-      {displayText || text.replace(/./g, "\u00A0")}
+      {displayText || text}
     </span>
   );
 }

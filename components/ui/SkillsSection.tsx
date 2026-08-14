@@ -160,18 +160,18 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
             });
 
             return (
-              <div key={category} className="flex flex-col lg:flex-row gap-16 lg:gap-24 relative overflow-clip isolate">
+              <div key={category} className="flex flex-col lg:flex-row gap-10 lg:gap-24 relative">
                 
-                {/* Sticky Left Column */}
+                {/* Sticky Left Column (Only sticky on desktop lg) */}
                 <div className="lg:w-5/12">
-                  <div className="sticky top-20 lg:top-32 z-20 pr-4">
-                    <h3 className="category-title-gsap font-syne font-bold text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl text-white uppercase tracking-tighter mb-6 break-words" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+                  <div className="relative lg:sticky lg:top-32 z-20 pr-4">
+                    <h3 className="category-title-gsap font-syne font-bold text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl text-white uppercase tracking-tighter mb-4 lg:mb-6 break-words" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
                       <EncryptedText text={category} />
                     </h3>
                     <div className="h-[2px] w-full bg-gradient-to-r from-amber-500/50 to-transparent" />
                     
                     {/* Skill counter stat */}
-                    <div className="mt-8 flex items-center gap-4 text-zinc-500 font-inter text-sm font-medium">
+                    <div className="mt-4 lg:mt-8 flex items-center gap-4 text-zinc-500 font-inter text-sm font-medium">
                       <span className="flex items-center justify-center w-8 h-8 rounded-full border border-zinc-800 bg-zinc-900/50 text-white shadow-inner">
                         {categorySkills.length}
                       </span>
