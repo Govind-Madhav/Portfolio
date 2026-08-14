@@ -1,12 +1,12 @@
 /**
  * @file components/admin/SkillIcon.tsx
- * @description React component for SkillIcon.tsx under the admin category.
- * 
- * @exports
- * - SkillIcon (default): Main React component or function
+ * @description Admin React icon component resolving tech skill icons locally.
  */
 
+import React from "react";
 import * as SiIcons from "react-icons/si";
+import * as FaIcons from "react-icons/fa6";
+import * as LuIcons from "react-icons/lu";
 
 interface SkillIconProps {
   name: string;
@@ -14,17 +14,49 @@ interface SkillIconProps {
   className?: string;
 }
 
+const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+  aws: FaIcons.FaAws,
+  docker: SiIcons.SiDocker,
+  terraform: SiIcons.SiTerraform,
+  jenkins: SiIcons.SiJenkins,
+  linux: SiIcons.SiLinux,
+  java: FaIcons.FaJava,
+  springboot: SiIcons.SiSpringboot,
+  spring: SiIcons.SiSpringboot,
+  node: SiIcons.SiNodedotjs,
+  nodejs: SiIcons.SiNodedotjs,
+  express: SiIcons.SiExpress,
+  react: SiIcons.SiReact,
+  next: SiIcons.SiNextdotjs,
+  nextjs: SiIcons.SiNextdotjs,
+  typescript: SiIcons.SiTypescript,
+  javascript: SiIcons.SiJavascript,
+  postgres: SiIcons.SiPostgresql,
+  postgresql: SiIcons.SiPostgresql,
+  redis: SiIcons.SiRedis,
+  mongo: SiIcons.SiMongodb,
+  mongodb: SiIcons.SiMongodb,
+  prisma: SiIcons.SiPrisma,
+  kafka: SiIcons.SiApachekafka,
+  git: SiIcons.SiGit,
+};
+
 export default function SkillIcon({ name, size = 32, className = "text-[#10B981]" }: SkillIconProps) {
-  const IconComponent = (SiIcons as any)[name];
-  if (!IconComponent) {
-    return (
-      <div 
-        className="flex items-center justify-center bg-zinc-800 text-[10px] text-zinc-500 font-mono border border-zinc-700" 
-        style={{ width: size, height: size }}
-      >
-        Si
-      </div>
-    );
+  if (!name) return <LuIcons.LuCode size={size} className={className} />;
+
+  const rawKey = name.trim();
+  const normalizedKey = rawKey.replace(/^Si/i, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  let IconComponent = ICON_MAP[normalizedKey] || (SiIcons as any)[rawKey];
+
+  if (!IconComponent && normalizedKey) {
+    const pascalKey = "Si" + normalizedKey.charAt(0).toUpperCase() + normalizedKey.slice(1);
+    IconComponent = (SiIcons as any)[pascalKey];
   }
+
+  if (!IconComponent) IconComponent = (FaIcons as any)[rawKey];
+  if (!IconComponent) IconComponent = (LuIcons as any)[rawKey];
+  if (!IconComponent) return <LuIcons.LuCode size={size} className={className} />;
+
   return <IconComponent size={size} className={className} />;
 }
