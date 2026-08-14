@@ -99,7 +99,7 @@ export default function HeroSection({
   };
 
   return (
-    <section ref={containerRef} className="relative min-h-screen w-full bg-bg flex flex-col justify-between pt-20 md:pt-8 md:pt-24 overflow-visible" style={{ background: "#0a0a0a" }}>
+    <section ref={containerRef} className="relative min-h-screen w-full bg-bg flex flex-col justify-between pt-20 md:pt-24 overflow-visible" style={{ background: "#0a0a0a" }}>
       {/* Background Decorative Grid */}
       <div className="absolute inset-0 bg-grid opacity-[0.2] pointer-events-none -z-10" />
 
@@ -107,12 +107,12 @@ export default function HeroSection({
       <div className="max-w-[1536px] mx-auto px-6 lg:px-12 w-full flex items-center relative overflow-visible min-h-[calc(100vh-160px)] h-auto md:h-[78vh] max-h-[900px]">
         
         {/* Left Side: Typography & CTA */}
-        <div className="w-full md:w-[48%] lg:w-[50%] flex flex-col justify-center py-8 md:py-0 text-left min-h-[calc(100vh-160px)] h-auto md:h-[78vh] relative z-20 md:pr-4 lg:pr-8">
+        <div className="w-full md:w-[55%] flex flex-col justify-center py-8 md:py-0 text-left min-h-[calc(100vh-160px)] h-auto md:h-[78vh] relative z-20">
 
           {/* Main Heading */}
           <h1 
             ref={solidH1Ref}
-            className="font-syne font-extrabold text-[clamp(1.8rem,8.5vw,3.6rem)] md:text-[clamp(2rem,3.4vw,4.2rem)] lg:text-[clamp(2.4rem,3.6vw,4.8rem)] xl:text-[clamp(2.8rem,3.8vw,5.2rem)] leading-[0.95] tracking-tight uppercase flex flex-col cursor-default select-none relative w-full"
+            className="font-syne font-extrabold text-[clamp(1.8rem,8.5vw,3.6rem)] md:text-[clamp(3.5rem,8vw,7rem)] leading-[0.95] tracking-tight uppercase flex flex-col cursor-default select-none relative w-full"
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             style={{
@@ -127,10 +127,10 @@ export default function HeroSection({
             <span className="text-text-primary block hero-anim-item">
               SOLUTIONS
             </span>
-            <span className="pl-0 md:pl-6 lg:pl-10 text-amber block hero-anim-item">
+            <span className="pl-0 md:pl-12 text-amber block hero-anim-item">
               THAT
             </span>
-            <span className="pl-0 md:pl-6 lg:pl-10 text-amber block hero-anim-item">
+            <span className="pl-0 md:pl-12 text-amber block hero-anim-item">
               SCALE.
             </span>
           </h1>
