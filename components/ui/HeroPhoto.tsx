@@ -285,12 +285,6 @@ export default function HeroPhoto({ src, alt }: HeroPhotoProps) {
         className="w-full h-full object-contain object-bottom grayscale transition-all relative z-10"
         style={{ filter: "grayscale(100%)" }}
       />
-      <img
-        src={src}
-        alt={alt}
-        className="absolute inset-0 w-full h-full object-contain object-bottom grayscale opacity-90 pointer-events-none z-0"
-        style={{ filter: "grayscale(100%)" }}
-      />
     </div>
   );
 }
