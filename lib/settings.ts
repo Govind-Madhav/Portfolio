@@ -36,15 +36,34 @@ const DEFAULTS: SettingsInput = {
   footerTimezone: "IST (GMT+5:30)",
 };
 
+const defaultStackJSON = JSON.stringify([
+  {
+    domain: "Backend & Cloud",
+    skills: ["Java", "Spring Boot", "Node.js", "Express", "NestJS", "C++"],
+  },
+  {
+    domain: "Frontend & Web UIs",
+    skills: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
+  },
+  {
+    domain: "Databases & Caching",
+    skills: ["PostgreSQL", "Redis", "MongoDB", "Prisma", "Docker", "Kafka"],
+  },
+  {
+    domain: "Tools & DevOps",
+    skills: ["Git", "Bash", "Nginx", "Tailscale"],
+  },
+]);
+
 const ABOUT_DEFAULTS: AboutInput = {
-  about_hero_tagline: "Building resilient backends and intuitive interfaces.",
+  about_hero_tagline: "MCA student specializing in Cloud Computing & Distributed Systems. Building scalable digital platforms, event-driven backends, and applied AI solutions.",
   about_avatar_url: "/profile-photo.png",
-  about_story: "I am an MCA student specializing in Cloud Computing with experience building distributed systems, digital platforms, and applied AI solutions. I am skilled in backend architecture, event-driven systems, and full-stack development using modern cloud-native technologies. I also have experience coordinating student initiatives and technical events.",
-  about_currently: "Pursuing MCA at Jain University, Bengaluru.",
-  about_beyond_code: "I am passionate about technology platforms that enable collaboration between academia and industry. I have coordinated logistics and planning for multiple technical festivals and conferences.",
-  about_cta_text: "Let's build something impactful.",
+  about_story: "I am a cloud software engineer passionate about building resilient backends, distributed systems, and modern digital experiences.\n\nCurrently pursuing my **Master of Computer Applications (MCA) specializing in Cloud Computing** at Jain University, Bengaluru, I focus on cloud-native infrastructure, high-throughput microservices, event-driven architectures, and applied AI solutions.\n\nMy engineering journey spans architecting full-stack web platforms with Next.js & Spring Boot/Node.js backends, database optimization using PostgreSQL & Redis, and containerized deployments using Docker.",
+  about_currently: "Pursuing MCA in Cloud Computing at Jain University, Bengaluru while building cloud-native microservices, link infrastructure analytics, and AI-assisted developer tools.",
+  about_beyond_code: "Beyond writing code and designing backend architectures, I am deeply passionate about technology platforms that foster collaboration between academia and industry. I have coordinated planning and logistics for major technical festivals, hackathons, and developer workshops.",
+  about_cta_text: "Let's build something impactful together.",
   about_cta_email: "govindmadhav003@gmail.com",
-  about_stack: "[]",
+  about_stack: defaultStackJSON,
 };
 
 export const getSiteSettings = unstable_cache(
