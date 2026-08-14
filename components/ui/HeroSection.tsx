@@ -112,7 +112,7 @@ export default function HeroSection({
           {/* Main Heading */}
           <h1 
             ref={solidH1Ref}
-            className="font-syne font-extrabold text-[clamp(1.8rem,8.5vw,3.6rem)] md:text-[clamp(2.8rem,4.2vw,4.6rem)] lg:text-[clamp(3.2rem,4.5vw,5.2rem)] xl:text-[clamp(3.5rem,4.7vw,5.6rem)] leading-[0.95] tracking-tight uppercase flex flex-col cursor-default select-none relative w-full"
+            className="font-syne font-extrabold text-[clamp(1.8rem,8.5vw,3.6rem)] md:text-[clamp(2.6rem,4vw,4.4rem)] lg:text-[clamp(3.2rem,4.4vw,5rem)] xl:text-[clamp(3.5rem,4.6vw,5.5rem)] leading-[0.95] tracking-tight uppercase flex flex-col cursor-default select-none relative w-full"
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             style={{
