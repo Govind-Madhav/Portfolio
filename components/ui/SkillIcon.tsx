@@ -70,6 +70,12 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: 
   // Databases & Infrastructure
   postgres: SiIcons.SiPostgresql,
   postgresql: SiIcons.SiPostgresql,
+  mysql: SiIcons.SiMysql,
+  mariadb: SiIcons.SiMariadb,
+  sqlite: SiIcons.SiSqlite,
+  oracle: FaIcons.FaDatabase,
+  mssql: FaIcons.FaDatabase,
+  microsoftsqlserver: FaIcons.FaDatabase,
   redis: SiIcons.SiRedis,
   mongo: SiIcons.SiMongodb,
   mongodb: SiIcons.SiMongodb,

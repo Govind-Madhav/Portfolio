@@ -224,7 +224,7 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
                                 borderColor: `color-mix(in srgb, var(--brand-color) 25%, transparent)`
                               }}
                             >
-                               <SkillIcon name={skill.icon || ""} size={32} />
+                               <SkillIcon name={skill.icon || skill.name} size={32} />
                             </div>
                             <div className="flex-1">
                               <h4 className="font-syne font-bold text-2xl text-white tracking-tight group-hover:text-white transition-colors duration-300 line-clamp-1">{skill.name}</h4>
