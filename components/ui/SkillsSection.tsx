@@ -82,9 +82,9 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
       }
     );
 
-    // Dynamic reveal for all skill cards
+    // Dynamic reveal and stacking for all skill cards
     const cards = gsap.utils.toArray('.skill-card-gsap');
-    cards.forEach((card: any) => {
+    cards.forEach((card: any, index: number) => {
       // Entry animation
       gsap.fromTo(card,
         { 
@@ -104,6 +104,21 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
           }
         }
       );
+
+      // Stacking rotation animation (activates when card reaches its sticky point)
+      const rotation = index % 2 === 0 ? -2 : 2;
+      const stickyTop = 100 + (index * 16);
+      gsap.to(card, {
+        rotateZ: rotation,
+        scale: 0.96,
+        transformOrigin: "top center",
+        scrollTrigger: {
+          trigger: card,
+          start: `top ${stickyTop}px`,
+          end: `bottom ${stickyTop + 80}px`,
+          scrub: true,
+        }
+      });
     });
 
     // Category title parallax/fade
@@ -182,16 +197,17 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
 
                 {/* Scrolling Right Column (Cards) */}
                 <div className="lg:w-7/12 flex flex-col gap-6 relative z-10 pb-16">
-                  {categorySkills.map((skill) => (
+                  {categorySkills.map((skill, index) => (
                     <div 
                       key={skill.id}
-                      className="skill-card-gsap group rounded-3xl p-5 sm:p-8 transition-colors duration-500 overflow-hidden shadow-2xl backdrop-blur-md"
+                      className="skill-card-gsap group sticky rounded-3xl p-5 sm:p-8 transition-colors duration-500 overflow-hidden shadow-2xl backdrop-blur-md"
                       style={{ 
                         '--brand-color': skill.color || '#F59E0B',
                         backgroundColor: `color-mix(in srgb, var(--brand-color) 12%, #080808)`,
                         borderColor: `color-mix(in srgb, var(--brand-color) 30%, transparent)`,
                         borderWidth: '1px',
                         borderStyle: 'solid',
+                        top: `calc(100px + ${index * 16}px)`,
                       } as React.CSSProperties}
                     >
                       {/* Premium Hover Gradient Background - intensifies the color on hover */}
