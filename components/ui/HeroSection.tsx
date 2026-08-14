@@ -207,12 +207,19 @@ export default function HeroSection({
               </a>
             )}
           </div>
+
+          {/* Mobile Profile Photo Card (Cleanly positioned below text, no overlapping) */}
+          {heroPhotoUrl && (
+            <div className="mt-10 md:hidden relative w-full h-[280px] sm:h-[320px] rounded-2xl overflow-hidden border border-border bg-bg-surface/80 hero-anim-item">
+              <HeroPhoto src={heroPhotoUrl} alt={siteName || "Govind Madhav"} />
+            </div>
+          )}
         </div>
 
-        {/* Dynamic Image */}
+        {/* Desktop Dynamic Image */}
         {heroPhotoUrl && (
           <div 
-            className="absolute right-0 bottom-0 pointer-events-none z-[5] flex items-end justify-end w-full md:w-[45%] h-[50vh] md:h-[78vh] opacity-30 md:opacity-100 transition-opacity duration-300"
+            className="absolute right-0 bottom-0 pointer-events-none z-[5] hidden md:flex items-end justify-end w-[45%] h-[78vh]"
           >
             <HeroPhoto src={heroPhotoUrl} alt={siteName || "Govind Madhav"} />
           </div>
