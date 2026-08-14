@@ -177,32 +177,24 @@ export default function HeroPhoto({ src, alt }: HeroPhotoProps) {
 
   // Load image with fallback retry for CORS/CDN compatibility
   useEffect(() => {
-    // Route through Next.js image optimization endpoint to resize and compress the image
-    const isLocalPublic = src.startsWith("/") && !src.startsWith("/_next");
-    const isRemote = src.startsWith("http");
-    const isDev = process.env.NODE_ENV === "development";
-    
-    let optimizedSrc = src;
-    if (!isDev && (isLocalPublic || isRemote)) {
-      optimizedSrc = `/_next/image?url=${encodeURIComponent(src)}&w=640&q=75`;
-    }
-
     const img = new window.Image();
-    img.crossOrigin = "anonymous";
+    if (src.startsWith("http")) {
+      img.crossOrigin = "anonymous";
+    }
     img.onload = () => {
       imgRef.current = img;
       triggerRender();
     };
     img.onerror = () => {
-      console.warn("CORS request failed for HeroPhoto, retrying without credentials...");
-      const retryImg = new window.Image();
-      retryImg.onload = () => {
-        imgRef.current = retryImg;
+      console.warn("HeroPhoto image load error, falling back to raw src:", src);
+      const fallbackImg = new window.Image();
+      fallbackImg.onload = () => {
+        imgRef.current = fallbackImg;
         triggerRender();
       };
-      retryImg.src = optimizedSrc;
+      fallbackImg.src = src;
     };
-    img.src = optimizedSrc;
+    img.src = src;
   }, [src, triggerRender]);
 
   // Track size changes
@@ -284,13 +276,19 @@ export default function HeroPhoto({ src, alt }: HeroPhotoProps) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full cursor-crosshair select-none pointer-events-auto"
+      className="relative w-full h-full cursor-crosshair select-none pointer-events-auto flex items-end justify-end overflow-hidden"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
       <canvas
         ref={canvasRef}
-        className="w-full h-full object-contain object-bottom grayscale transition-all"
+        className="w-full h-full object-contain object-bottom grayscale transition-all relative z-10"
+        style={{ filter: "grayscale(100%)" }}
+      />
+      <img
+        src={src}
+        alt={alt}
+        className="absolute inset-0 w-full h-full object-contain object-bottom grayscale opacity-90 pointer-events-none z-0"
         style={{ filter: "grayscale(100%)" }}
       />
     </div>

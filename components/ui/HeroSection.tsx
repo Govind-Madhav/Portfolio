@@ -212,11 +212,7 @@ export default function HeroSection({
         {/* Dynamic Image */}
         {heroPhotoUrl && (
           <div 
-            className="absolute right-0 bottom-0 pointer-events-none z-[5] hidden md:flex items-end justify-end"
-            style={{
-              width: "45%",
-              height: "78vh",
-            }}
+            className="absolute right-0 bottom-0 pointer-events-none z-[5] flex items-end justify-end w-full md:w-[45%] h-[50vh] md:h-[78vh] opacity-30 md:opacity-100 transition-opacity duration-300"
           >
             <HeroPhoto src={heroPhotoUrl} alt={siteName || "Govind Madhav"} />
           </div>
