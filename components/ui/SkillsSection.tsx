@@ -43,7 +43,16 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
   }, {} as Record<string, Skill[]>);
 
   // Define the desired order for categories
-  const categoryOrder = ["Languages", "Frontend", "Backend", "Tools", "Currently Learning"];
+  const categoryOrder = [
+    "Frontend",
+    "Backend",
+    "Databases",
+    "Tools",
+    "Security",
+    "AI / ML",
+    "Languages",
+    "Currently Learning",
+  ];
 
   // Sort categories based on predefined order
   const sortedCategories = Object.keys(groupedSkills).sort((a, b) => {
@@ -73,9 +82,9 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
       }
     );
 
-    // Dynamic reveal and stacking for all skill cards
+    // Dynamic reveal for all skill cards
     const cards = gsap.utils.toArray('.skill-card-gsap');
-    cards.forEach((card: any, index: number) => {
+    cards.forEach((card: any) => {
       // Entry animation
       gsap.fromTo(card,
         { 
@@ -95,21 +104,6 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
           }
         }
       );
-
-      // Stacking rotation animation (activates when card reaches its sticky point)
-      const rotation = index % 2 === 0 ? -3 : 3;
-      const stickyTop = 140 + (index * 16);
-      gsap.to(card, {
-        rotateZ: rotation,
-        scale: 0.95,
-        transformOrigin: "top center",
-        scrollTrigger: {
-          trigger: card,
-          start: `top ${stickyTop}px`,
-          end: `bottom ${stickyTop + 100}px`,
-          scrub: true,
-        }
-      });
     });
 
     // Category title parallax/fade
@@ -166,7 +160,7 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
             });
 
             return (
-              <div key={category} className="flex flex-col lg:flex-row gap-16 lg:gap-24 relative">
+              <div key={category} className="flex flex-col lg:flex-row gap-16 lg:gap-24 relative overflow-clip isolate">
                 
                 {/* Sticky Left Column */}
                 <div className="lg:w-5/12">
@@ -188,17 +182,16 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
 
                 {/* Scrolling Right Column (Cards) */}
                 <div className="lg:w-7/12 flex flex-col gap-6 relative z-10 pb-16">
-                  {categorySkills.map((skill, index) => (
+                  {categorySkills.map((skill) => (
                     <div 
                       key={skill.id}
-                      className="skill-card-gsap group sticky rounded-3xl p-5 sm:p-8 transition-colors duration-500 overflow-hidden shadow-2xl backdrop-blur-md"
+                      className="skill-card-gsap group rounded-3xl p-5 sm:p-8 transition-colors duration-500 overflow-hidden shadow-2xl backdrop-blur-md"
                       style={{ 
                         '--brand-color': skill.color || '#F59E0B',
                         backgroundColor: `color-mix(in srgb, var(--brand-color) 12%, #080808)`,
                         borderColor: `color-mix(in srgb, var(--brand-color) 30%, transparent)`,
                         borderWidth: '1px',
                         borderStyle: 'solid',
-                        top: `calc(90px + ${index * 12}px)`,
                       } as React.CSSProperties}
                     >
                       {/* Premium Hover Gradient Background - intensifies the color on hover */}
