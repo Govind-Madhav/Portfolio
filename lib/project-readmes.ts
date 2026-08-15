@@ -1,3 +1,8 @@
+/**
+ * @file lib/project-readmes.ts
+ * @description Embedded full README documents and filesystem fallback resolver for project detail pages.
+ */
+
 import fs from "fs";
 import path from "path";
 
@@ -7,336 +12,41 @@ const FOLDER_MAP: Record<string, string> = {
   "pdf-editor": "PDF Editor",
   "lung-cancer-detection": "lung cancer",
   "authcore": "AUth module",
-  "dbt-project-wallet": "DBT project wallet",
+  "dbt-project-wallet": "DBT project wallet"
 };
 
 const STATIC_READMES: Record<string, string> = {
-  "titan-arena": `# 🌌 Titan Arena
-
-Titan Arena is a premium, high-fidelity esports tournament management platform engineered for low-latency tournament orchestration, secure financial transactions, and high-engagement user experiences.
-
----
-
-## 🏗️ Architecture Overview
-
-Titan Arena is a **polyglot microservices** system. The Node.js backend handles realtime API traffic and publishes domain events to **Apache Kafka**. A dedicated **Java/Spring Boot** engine consumes those events to perform intensive bracket computation and match orchestration, fully decoupled from the user-facing API.
-
-\`\`\`mermaid
-graph TD
-    subgraph "Frontend Layer (React 19 + Vite)"
-        UI["SPA (GSAP / Three.js)"]
-        Store["Zustand Store (Auth/Sync)"]
-        Axios["Axios Interceptors"]
-    end
-
-    subgraph "Node.js Backend (Express.js)"
-        API["REST API — Port 5000"]
-        Auth["Firebase JWT Auth Guard"]
-        Modules["Domain Modules\\n(Wallet / KYC / Tournament / Match / Admin ...)"]
-        Consumers["Kafka Consumers\\n(Notification / Stats)"]
-    end
-
-    subgraph "Java Tournament Engine (Spring Boot 3.2)"
-        JavaAPI["Bracket REST API — Port 8080"]
-        KConsumer["Kafka Consumer\\n(tournament.created / match.completed)"]
-        BracketSvc["Bracket Service\\n(Single Elimination)"]
-        KProducer["Kafka Producer\\n(match.scheduled)"]
-    end
-
-    subgraph "Infrastructure Layer"
-        Kafka[("Apache Kafka + Zookeeper")]
-        PG[("PostgreSQL 16 (Drizzle ORM)")]
-        Redis[("Redis 7 (Cache / Sessions)")]
-        Firebase["Firebase Auth (Identity)"]
-    end
-
-    UI --> Store --> Axios
-    Axios -- "Bearer JWT" --> API
-    API --> Auth --> Firebase
-    Auth --> Modules
-    Modules --> PG
-    Modules -- "publishEvent()" --> Kafka
-    Kafka --> KConsumer --> BracketSvc --> KProducer --> Kafka
-    Kafka --> Consumers --> PG
-    API -- "GET /api/brackets/:id" --> JavaAPI
-    Modules --> Redis
-\`\`\`
-
-### Event Bus — Kafka Topics
-
-| Topic | Publisher | Consumer(s) |
-| --- | --- | --- |
-| \`user.registered\` | Node.js (\`userSync.service\`) | Welcome / Analytics |
-| \`tournament.created\` | Node.js (\`tournament.controller\`) | Java Engine (bracket gen) |
-| \`tournament.started\` | Node.js (\`tournament.controller\`) | Notification Consumer |
-| \`tournament.ended\` | Node.js (\`tournament.controller\`) | Notification + Stats |
-| \`match.completed\` | Node.js (\`match.controller\`) | Java Engine + Notification + Stats |
-| \`match.scheduled\` | Java Engine | Notification Consumer |
-| \`wallet.credited\` | Node.js (\`wallet.service\`) | Ledger & Audit |
-| \`wallet.debited\` | Node.js (\`wallet.service\`) | Ledger & Audit |
-| \`kyc.approved\` | Node.js (\`kyc.controller\`) | Role Promotion |
-
----
-
-## 👥 Role Matrix
-
-| Role | Primary Scope | Key Capabilities |
-| --- | --- | --- |
-| Player | Personal account & participation | Join tournaments, wallet, stats, disputes, notifications |
-| Host | Own tournament operations | Create/manage tournaments, check-ins, streams, declare winners |
-| Admin | Platform operations | Manage tournaments, users, hosts, applications, disputes, revenue |
-| SuperAdmin | Full platform governance | Policy control, elevated governance, top-level system administration |
-
----
-
-## 📂 System Services Breakdown
-
-- **esports-frontend (Port 80)**: React 19 SPA with Nginx, GSAP VFX, and Zustand state management.
-- **esports-backend (Port 5000)**: Express API with Drizzle ORM (25+ PostgreSQL tables) and Kafka event publishing.
-- **esports-tournament-engine (Port 8080)**: Java 21 / Spring Boot 3.2 bracket computation service.
-- **esports-postgres (Port 5432)**: PostgreSQL 16 relational database.
-- **esports-redis (Port 6379)**: Redis 7 session & leaderboard caching.
-- **esports-kafka (Port 9092)**: Apache Kafka event streaming message broker.
-`,
-
-  "intrusion-detection-system": `# 🛡️ Intrusion Detection System (IDS)
-
-> **Enterprise-Grade, Full-Stack, Real-Time Network Threat Sniffing & Analytics Platform**
-
----
-
-## 📌 Executive Overview
-
-The **Intrusion Detection System (IDS)** is a high-performance network security platform engineered to inspect live packet streams, apply stateful heuristic threat detection algorithms, and deliver real-time security alerts to a modern browser dashboard with sub-50ms latency.
-
-By interfacing directly with the host machine's Network Interface Card (NIC) via native C-bindings (**Pcap4j** / **Npcap**), the backend sniffs OSI Layer 3 (IPv4) and Layer 4 (TCP/UDP/ICMP) packets. Identified threats are persisted to a **MySQL** database for forensic auditing and simultaneously broadcasted to a **React 18** frontend over **STOMP WebSockets**.
-
----
-
-## 🏗️ System Architecture & Data Pipeline
-
-The system uses a decoupled **Producer-Processor-Consumer** pipeline:
-
-\`\`\`text
-               ┌──────────────────────────────────────────┐
-               │    Network Interface Card (NIC Wire)     │
-               └────────────────────┬─────────────────────┘
-                                    │ (Native Promiscuous Sniffing)
-                                    ▼
-               ┌──────────────────────────────────────────┐
-               │         Pcap4j Packet Producer           │
-               └────────────────────┬─────────────────────┘
-                                    │ (PacketData Object Stream)
-                                    ▼
-               ┌──────────────────────────────────────────┐
-               │     Thread-Safe Detection Engine         │
-               │  [SYN Scan | ICMP Flood | Risky Port]    │
-               └──────────┬────────────────────┬──────────┘
-                          │                    │
-        (Async DB Store)  │                    │ (WebSocket Event)
-                          ▼                    ▼
-               ┌────────────────────┐┌────────────────────┐
-               │  MySQL Database    ││ STOMP WS Broker    │
-               │  (Alert Entities)  ││ (/topic/alerts)    │
-               └────────────────────┘└─────────┬──────────┘
-                                               │
-                                               ▼
-                               ┌──────────────────────────┐
-                               │ React 18 Operations UI   │
-                               └──────────────────────────┘
-\`\`\`
-
-### Data Pipeline Flow
-1. **Packet Capture (Producer):** Native thread hooks into host NIC via Pcap4j/Npcap, wrapping raw byte streams into structured \`PacketData\` domain models.
-2. **Detection Engine (Processor):** Evaluates \`PacketData\` across modular \`Detector\` implementations using rolling temporal windows and bitwise TCP flag inspection.
-3. **Alert Broadcasting (Consumer):** Triggered \`AlertEvent\` objects are saved to MySQL asynchronously and published to \`/topic/alerts\`.
-4. **Operations Dashboard (Presentation):** React frontend renders threat counters, temporal distribution charts, and filterable log feeds.
-
----
-
-## 🛡️ Threat Detectors Implemented
-
-| Detector Engine | Logic & Algorithm | Trigger Condition | Severity Level |
-| --- | --- | --- | --- |
-| **SYN Sweep Detector** | Stateful sliding temporal window tracking unique target ports per source IP. Bitwise flag check: \`tcpFlags == SYN\`. | > 15 unique ports in 10s window | \`HIGH\` / \`CRITICAL\` |
-| **Stealth Scan Detector** | Inspects TCP control flag combinations for illegal states.<br>• **Null Scan:** No flags set (\`0x00\`).<br>• **Xmas Scan:** \`FIN\`, \`PSH\`, \`URG\` set (\`0x29\`). | Packet matches illegal TCP flag mask | \`CRITICAL\` |
-| **ICMP Flood Detector** | Monitors rolling ICMP echo request frequencies per source IP. | > 50 ICMP packets in 10s window | \`HIGH\` |
-| **Risky Port Detector** | Flags connection attempts targeting sensitive ports (22/SSH, 23/Telnet, 3389/RDP, 3306/MySQL). | Target port matches restricted list | \`MEDIUM\` / \`HIGH\` |
-`,
-
-  "pdf-editor": `# 📄 Advanced PDF Editor & Toolkit
-
-> A modern, high-performance, **100% client-side** PDF manipulation suite built with React 19, Vite, Tailwind CSS, \`pdf-lib\`, and \`pdfjs-dist\`. Process, merge, split, reorder, rotate, compress, and edit PDF documents locally in your browser with complete privacy and zero server latency.
-
----
-
-## 🏗️ Architecture & Processing Workflow
-
-\`\`\`mermaid
-graph TD
-    A[User Selects / Drops PDF Files] --> B[DropZone & File Verification]
-    B --> C[PDF.js Rendering Engine]
-    C --> D[Generate Page Thumbnails & Metadata]
-    
-    D --> E{User Operations}
-    E -->|Merge & Drag-Reorder| F[dnd-kit Drag Engine & pdf-lib Merger]
-    E -->|Split & Extract| G[Range Parser & JSZip Exporter]
-    E -->|Compress| H[Canvas Downsampler & Target Engine]
-    E -->|Rotate / Annotate| I[Page Editor & Annotation Layer]
-
-    F --> J[Client-Side File Export & Download]
-    G --> J
-    H --> J
-    I --> J
-\`\`\`
-
----
-
-## ✨ Features & Engineering Highlights
-
-- **🔒 100% Local & Secure (Privacy First):** All operations run entirely in the browser using WebAssembly & JavaScript PDF engines. Your sensitive documents never leave your machine.
-- **🧩 PDF Merging & Reordering:** Combine multiple PDF documents into a single file with smooth drag-and-drop page reordering powered by \`@dnd-kit\`.
-- **✂️ Advanced Splitting & Extraction:** Split PDFs into custom page ranges, fixed blocks, or individual pages. Export extracted pages directly or as a compressed \`.zip\` bundle using \`JSZip\`.
-- **🗜️ Smart PDF Compression Engine:** Reduce file sizes using adaptive canvas downsampling, color space reduction, and target size estimation with Web Worker support.
-- **⚡ Progressive Web App (PWA):** Installable desktop/mobile experience with offline access enabled by \`vite-plugin-pwa\`.
-`,
-
-  "lung-cancer-detection": `# 🫁 Multi-Model AI Lung Cancer Detection System
-
-A medical-grade, full-stack decision support web platform designed for AI-assisted lung cancer detection from CT scans. Built with a **FastAPI + PyTorch** backend delivering multi-model inference and Grad-CAM explainability heatmaps, alongside a **React 18 + TypeScript** frontend adhering strictly to clinical UX and data safety standards.
-
----
-
-## 🏗️ System Architecture
-
-\`\`\`mermaid
-flowchart TD
-    A[User / Clinician] -->|Uploads CT Scan| B[React 18 + TypeScript Frontend]
-    B -->|Mandatory Medical Disclaimer Check| C{Disclaimer Accepted?}
-    C -- No --> D[Block Interface / Show Modal]
-    C -- Yes --> E[POST /api/v1/predict]
-    E --> F[FastAPI REST API]
-    F -->|In-Memory Image Buffer| G[PyTorch Deep Learning Engine]
-    G -->|Binary + Staging Classification| H[Inference Engine]
-    G -->|Spatial Activation Mapping| I[Grad-CAM Heatmap Service]
-    H --> J[SQLAlchemy DB Audit Log]
-    I --> K[Prediction Response JSON]
-    H --> K
-    K --> L[Frontend Deterministic UI Matrix]
-    L -->|SUCCESS| M[Show Image + Risk Badge + Heatmap]
-    L -->|INCONCLUSIVE| N[Show Locked Guidance Text - No Risk Badge]
-    L -->|MODEL_ERROR| O[Show Retry Guidance Error Boundary]
-\`\`\`
-
----
-
-## 🌟 Key Capabilities & Clinical Safety
-
-- **Multi-Model Inference Pipeline:** Deep Learning models for binary risk classification (Benign / Malignant) and nodule risk staging (Low / Medium / High).
-- **Explainable AI (XAI):** Integrated Grad-CAM spatial activation heatmaps overlaid onto CT scans, allowing medical professionals to inspect regions of interest.
-- **Deterministic UI Matrix:** Every backend state (\`SUCCESS\`, \`INCONCLUSIVE\`, \`MODEL_ERROR\`, \`INPUT_INVALID\`) maps strictly to a single pre-defined clinical UI rendering.
-- **Privacy-First Architecture:** Zero Protected Health Information (PHI) storage. CT scan images are processed in-memory and discarded immediately after prediction.
-`,
-
-  "authcore": `# 🔑 AuthCore — Universal Authentication Engine
-
-The **AuthCore** engine is a deeply decoupled, plug-and-play authentication engine. It works for simple **single-role** apps or complex **multi-role, multi-tenant** platforms, and is designed to **integrate with external auth systems** (OAuth, SAML, custom IdPs) through a single, consistent API.
-
----
-
-## 🏗️ Architecture & Core Philosophy
-
-Core responsibilities are split into separate modular engines:
-
-1. **Identity Engine:** Password hashing, registration, user lookup.
-2. **Session Engine:** Session IDs, refresh tokens, rotation (anti-replay), expiry.
-3. **Token Engine:** JWT sign/verify, opaque refresh and reset tokens.
-4. **Claims Engine:** Map user/session/context to roles, permissions, tenant.
-5. **Policy Engine:** Boolean evaluation for "can this user do this?".
-6. **Password Reset:** Forgot-password flow with single-use consume tokens.
-
-### Storage Adapter Pattern
-
-The engine does **not** assume a fixed database. You inject a **Storage Adapter** implementing:
-- **Identity:** \`createUser\`, \`findUserByIdentifier\`, \`findUserById\`, \`updatePassword\`
-- **Sessions:** \`createSession\`, \`findSession\`, \`updateSessionToken\`, \`revokeSession\`
-
-Adapters are provided for **Knex**, **PostgreSQL**, **SQLite**, and **Mock** (in-memory).
-`,
-
-  "dbt-project-wallet": `# 💳 DBT Project Wallet & Ledger Engine
-
-A full-stack financial wallet application built with modular authentication and double-entry wallet engines.
-
----
-
-## 🏗️ System Architecture
-
-The application is built on a **Modular Dual-Engine Architecture** separating security/identity management from financial ledger operations:
-
-\`\`\`text
-+-------------------------------------------------------------------+
-|                         React Frontend (Vite)                     |
-|            Dashboard | Transactions | Profile | Navigation        |
-+-------------------------------------------------------------------+
-                                  |
-                                  v
-+-------------------------------------------------------------------+
-|                        Express Backend API                        |
-|                                                                   |
-|  +---------------------------+   +-----------------------------+  |
-|  |        Auth Engine        |   |        Wallet Engine        |  |
-|  |  - JWT Session/Rotation   |   |  - Double-Entry Ledger      |  |
-|  |  - Password/Verification  |   |  - Idempotency Reservation |  |
-|  |  - Security & Rate Limits |   |  - Balance Derivation (SUM) |  |
-|  +---------------------------+   +-----------------------------+  |
-|                |                                |                 |
-|                v                                v                 |
-|  +---------------------------+   +-----------------------------+  |
-|  |   Auth Storage Adapters   |   |   Wallet Storage Adapter    |  |
-|  | - KnexAuthAdapter (Knex)  |   | - MysqlWalletAdapter(MySQL) |  |
-|  | - PostgresAuthAdapter(PG) |   +-----------------------------+  |
-|  | - sqlite.js (SQLite)      |                                    |
-|  | - mock.js (In-Memory)     |                                    |
-|  +---------------------------+                                    |
-+----------------|--------------------------------|-----------------+
-                 v                                v
-+-------------------------------------------------------------------+
-|                     Database Persistence Layer                    |
-|   MySQL 8+ (Active App)  |  PostgreSQL / SQLite (Supported Engine)|
-|   (ACID Transactions, Row Locking, Idempotency & Audit Triggers)  |
-+-------------------------------------------------------------------+
-\`\`\`
-
-### Key Architectural Highlights
-- **Financial Data Integrity:** Utilizes \`transaction_refs\` for idempotency to prevent duplicate billing or double-spending.
-- **Concurrency Control:** Implements SQL row-level locking (\`SELECT ... FOR UPDATE\`) during withdrawal and transfer workflows.
-- **Database Audit Triggers:** Automatically records audit logs on ledger mutations for compliance and traceability.
-`,
+  "titan-arena": "# 🌌 Titan Arena\r\n\r\nTitan Arena is a premium, high-fidelity esports tournament management platform engineered for low-latency tournament orchestration, secure financial transactions, and high-engagement user experiences.\r\n\r\n![Titan Arena Banner](https://img.shields.io/badge/TITAN-ARENA-8B5CF6?style=for-the-badge&logo=riot-games&logoColor=white)\r\n![Node.js](https://img.shields.io/badge/Node.js-22-339933?style=flat&logo=node.js)\r\n![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat&logo=openjdk)\r\n![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2-6DB33F?style=flat&logo=spring)\r\n![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-7.6-231F20?style=flat&logo=apache-kafka)\r\n![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat&logo=postgresql)\r\n![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react)\r\n![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat&logo=docker)\r\n\r\n---\r\n\r\n## 🏗️ Architecture Overview\r\n\r\nTitan Arena is a **polyglot microservices** system. The Node.js backend handles realtime API traffic and publishes domain events to **Apache Kafka**. A dedicated **Java/Spring Boot** engine consumes those events to perform intensive bracket computation and match orchestration, fully decoupled from the user-facing API.\r\n\r\n```mermaid\r\ngraph TD\r\n    subgraph \"Frontend Layer (React 19 + Vite)\"\r\n        UI[\"SPA (GSAP / Three.js)\"]\r\n        Store[\"Zustand Store (Auth/Sync)\"]\r\n        Axios[\"Axios Interceptors\"]\r\n    end\r\n\r\n    subgraph \"Node.js Backend (Express.js)\"\r\n        API[\"REST API — Port 5000\"]\r\n        Auth[\"Firebase JWT Auth Guard\"]\r\n        Modules[\"Domain Modules\\n(Wallet / KYC / Tournament / Match / Admin ...)\"]\r\n        Consumers[\"Kafka Consumers\\n(Notification / Stats)\"]\r\n    end\r\n\r\n    subgraph \"Java Tournament Engine (Spring Boot 3.2)\"\r\n        JavaAPI[\"Bracket REST API — Port 8080\"]\r\n        KConsumer[\"Kafka Consumer\\n(tournament.created / match.completed)\"]\r\n        BracketSvc[\"Bracket Service\\n(Single Elimination)\"]\r\n        KProducer[\"Kafka Producer\\n(match.scheduled)\"]\r\n    end\r\n\r\n    subgraph \"Infrastructure Layer\"\r\n        Kafka[(\"Apache Kafka + Zookeeper\")]\r\n        PG[(\"PostgreSQL 16 (Drizzle ORM)\")]\r\n        Redis[(\"Redis 7 (Cache / Sessions)\")]\r\n        Firebase[\"Firebase Auth (Identity)\"]\r\n    end\r\n\r\n    %% Frontend → Backend\r\n    UI --> Store --> Axios\r\n    Axios -- \"Bearer JWT\" --> API\r\n    API --> Auth --> Firebase\r\n    Auth --> Modules\r\n\r\n    %% Backend → DB + Kafka\r\n    Modules --> PG\r\n    Modules -- \"publishEvent()\" --> Kafka\r\n\r\n    %% Kafka → Java Engine\r\n    Kafka --> KConsumer --> BracketSvc --> KProducer --> Kafka\r\n\r\n    %% Kafka → Node.js Consumers\r\n    Kafka --> Consumers --> PG\r\n\r\n    %% Java REST → Node.js\r\n    API -- \"GET /api/brackets/:id\" --> JavaAPI\r\n\r\n    %% Session / Cache\r\n    Modules --> Redis\r\n```\r\n\r\n### Event Bus — Kafka Topics\r\n\r\n| Topic                  | Publisher                           | Consumer(s)                        |\r\n| ---------------------- | ----------------------------------- | ---------------------------------- |\r\n| `user.registered`    | Node.js (`userSync.service`)      | *(future: welcome emails)*       |\r\n| `tournament.created` | Node.js (`tournament.controller`) | Java Engine (bracket gen)          |\r\n| `tournament.started` | Node.js (`tournament.controller`) | Node.js Notification Consumer      |\r\n| `tournament.ended`   | Node.js (`tournament.controller`) | Node.js Notification + Stats       |\r\n| `match.completed`    | Node.js (`match.controller`)      | Java Engine + Notification + Stats |\r\n| `match.scheduled`    | Java Engine                         | Node.js Notification Consumer      |\r\n| `wallet.credited`    | Node.js (`wallet.service`)        | *(future: analytics)*            |\r\n| `wallet.debited`     | Node.js (`wallet.service`)        | *(future: analytics)*            |\r\n| `kyc.approved`       | Node.js (`kyc.controller`)        | *(future: role promotion)*       |\r\n| `kyc.rejected`       | Node.js (`kyc.controller`)        | *(future: user notification)*    |\r\n| `dispute.resolved`   | Node.js (`dispute.controller`)    | *(future: auto-refund)*          |\r\n\r\n---\r\n\r\n## 👥 Role Matrix\r\n\r\n| Role       | Primary Scope                      | Key Capabilities                                                                                                   |\r\n| ---------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------ |\r\n| Player     | Personal account and participation | Join tournaments, manage profile, wallet, teams/clans, stats, disputes, notifications                              |\r\n| Host       | Own tournament operations          | Create and manage own tournaments, handle participants, payments, stream setup, declare winners                    |\r\n| Admin      | Platform operations and moderation | Manage tournaments, users, hosts, applications, disputes, and revenue reporting                                    |\r\n| SuperAdmin | Full platform control              | Everything an Admin can do, plus role and policy control, elevated governance, and top-level system administration |\r\n\r\n---\r\n\r\n## 📂 Project Structure\r\n\r\n```text\r\nEsports Tournament Website/\r\n├── docker-compose.yml            # Full stack orchestration (7 services)\r\n├── .env                          # Root env (JWT secrets, SMTP, Firebase, etc.)\r\n│\r\n└── CODE/\r\n    ├── BACKEND/                  # Node.js / Express API (Port 5000)\r\n    │   ├── Dockerfile\r\n    │   ├── package.json\r\n    │   └── src/\r\n    │       ├── index.js          # Entry point, service initialization\r\n    │       ├── config/\r\n    │       │   ├── firebase.config.js\r\n    │       │   ├── redis.config.js\r\n    │       │   ├── kafka.config.js   ← NEW: KafkaJS producer + consumer factory\r\n    │       │   └── regions.config.js\r\n    │       ├── db/\r\n    │       │   ├── index.js\r\n    │       │   └── schema.js         # Drizzle ORM — 25+ tables (source of truth)\r\n    │       ├── middleware/\r\n    │       │   ├── auth.middleware.js\r\n    │       │   └── rateLimiter.js\r\n    │       ├── modules/\r\n    │       │   ├── auth/\r\n    │       │   ├── tournament/\r\n    │       │   │   ├── checkin.controller.js ← NEW: Check-in logic\r\n    │       │   │   ├── tournament.controller.js\r\n    │       │   │   ├── tournament.events.js  ← NEW: Kafka publishers\r\n    │       │   │   ├── tournament.routes.js\r\n    │       │   │   ├── tournament.schema.js\r\n    │       │   │   └── tournament.constants.js\r\n    │       │   ├── match/\r\n    │       │   │   └── match.controller.js   ← publishes match.completed\r\n    │       │   ├── notification/\r\n    │       │   │   ├── notification.controller.js\r\n    │       │   │   └── notification.consumer.js  ← NEW: Kafka consumer\r\n    │       │   ├── stats/\r\n    │       │   │   └── stats.consumer.js    ← NEW: Kafka consumer\r\n    │       │   ├── wallet/\r\n    │       │   │   └── wallet.service.js    ← publishes wallet events\r\n    │       │   ├── dispute/\r\n    │       │   │   └── dispute.controller.js ← publishes dispute.resolved\r\n    │       │   ├── kyc/\r\n    │       │   │   └── kyc.controller.js    ← publishes kyc events\r\n    │       │   ├── admin/\r\n    │       │   │   ├── admin.controller.js\r\n    │       │   │   └── audit.service.js    \r\n    │       │   ├── clans/\r\n    │       │   ├── game/\r\n    │       │   ├── host/\r\n    │       │   ├── social/\r\n    │       │   ├── team/\r\n    │       │   └── payment/\r\n    │       └── services/\r\n    │           ├── achievement.service.js\r\n    │           ├── audit.service.js\r\n    │           ├── email.service.js\r\n    │           ├── hostStats.service.js\r\n    │           ├── mmr.service.js\r\n    │           ├── otp.service.js\r\n    │           ├── stats.service.js\r\n    │           ├── uid.service.js\r\n    │           └── userSync.service.js  ← publishes user.registered\r\n    │\r\n    ├── JAVA-TOURNAMENT-ENGINE/   # Spring Boot 3.2 Microservice (Port 8080)\r\n    │   ├── Dockerfile            # Multi-stage Maven → JRE 21 Alpine\r\n    │   ├── pom.xml               # Spring Boot, Kafka, JPA, PostgreSQL, Lombok\r\n    │   └── src/main/\r\n    │       ├── resources/\r\n    │       │   └── application.yml\r\n    │       └── java/com/titanarena/tournamentengine/\r\n    │           ├── TournamentEngineApplication.java\r\n    │           ├── config/\r\n    │           │   ├── KafkaConfig.java     # Manual ack + idempotent producer\r\n    │           │   └── AsyncConfig.java     # Thread pool for @Async methods\r\n    │           ├── domain/                  # JPA entities + repos co-located\r\n    │           │   ├── Tournament.java\r\n    │           │   ├── Match.java\r\n    │           │   ├── TournamentRepository.java\r\n    │           │   └── MatchRepository.java\r\n    │           ├── bracket/                 # Bracket generation (open for extension)\r\n    │           │   ├── BracketService.java  # Facade — picks strategy by format\r\n    │           │   └── strategy/\r\n    │           │       ├── BracketStrategy.java           # Interface\r\n    │           │       └── SingleEliminationStrategy.java # Phase 2 ✓\r\n    │           │       # ↑ Add DoubleEliminationStrategy / RoundRobinStrategy here\r\n    │           ├── orchestration/           # Match lifecycle coordination\r\n    │           │   ├── MatchOrchestratorService.java\r\n    │           │   └── ParticipantResolverService.java\r\n    │           ├── event/                   # Kafka I/O (not tied to \"kafka\" impl)\r\n    │           │   ├── consumer/\r\n    │           │   │   └── TournamentEventConsumer.java\r\n    │           │   ├── producer/\r\n    │           │   │   └── MatchEventProducer.java\r\n    │           │   └── dto/\r\n    │           │       ├── inbound/         # Events received from Node.js\r\n    │           │       │   └── TournamentCreatedEvent.java\r\n    │           │       └── outbound/        # Events published by Java engine\r\n    │           │           └── MatchScheduledEvent.java\r\n    │           └── api/                     # REST controllers\r\n    │               └── BracketController.java\r\n\r\n    │\r\n    └── FRONTEND/                 # React 19 + Vite SPA (Port 80 via Nginx)\r\n        ├── Dockerfile\r\n        └── src/\r\n            ├── Components/       # Atomic UI, Layouts, WebGL VFX shaders\r\n            ├── lib/              # Axios API client, country/location data\r\n            ├── pages/            # Player / Host / Admin route views\r\n            └── store/            # Zustand global state (Auth/Sync)\r\n```\r\n\r\n---\r\n\r\n## 🚀 Running the Full Stack\r\n\r\n### Prerequisites\r\n\r\n- Docker Desktop\r\n- `.env` file configured (see `.env.example`)\r\n\r\n### Email Deliverability\r\n\r\n- Set `SMTP_USER`, `SMTP_PASS`, and preferably `SMTP_FROM` to a mailbox on a domain you control.\r\n- Publish SPF, DKIM, and DMARC records for that sending domain before relying on verification mail in production.\r\n- If messages still land in spam, check the provider's SMTP reputation, the sender domain alignment, and whether the `From` address matches the authenticated mailbox.\r\n\r\n### Start All Services\r\n\r\n```bash\r\ndocker-compose up -d\r\n```\r\n\r\nThis launches **7 containers**:\r\n\r\n| Container                     | Port | Description         |\r\n| ----------------------------- | ---- | ------------------- |\r\n| `esports-frontend`          | 80   | React SPA (Nginx)   |\r\n| `esports-backend`           | 5000 | Node.js API         |\r\n| `esports-tournament-engine` | 8080 | Java Bracket Engine |\r\n| `esports-postgres`          | 5432 | PostgreSQL 16       |\r\n| `esports-redis`             | 6379 | Redis 7             |\r\n| `esports-kafka`             | 9092 | Apache Kafka        |\r\n| `esports-zookeeper`         | —   | Kafka coordination  |\r\n\r\n### Development (without Docker)\r\n\r\n```bash\r\n# Backend\r\ncd CODE/BACKEND && npm run dev\r\n\r\n# Java Engine (requires DB + Kafka running)\r\ncd CODE/JAVA-TOURNAMENT-ENGINE && mvn spring-boot:run\r\n\r\n# Frontend\r\ncd CODE/FRONTEND && npm run dev\r\n```\r\n\r\n### Database Migrations\r\n\r\n```bash\r\ncd CODE/BACKEND\r\nnpm run db:push    # Push Drizzle schema to PostgreSQL\r\nnpm run db:studio  # Drizzle Studio UI\r\n```\r\n\r\n---\r\n\r\n## 🛡️ License & Legal\r\n\r\n**Proprietary Software**. Copyright © 2025 Titan E-sports. All rights reserved. Access to this source code does not grant rights for reproduction or redistribution.\r\n",
+  "intrusion-detection-system": "# 🛡️ Intrusion Detection System (IDS)\n\n> **Enterprise-Grade, Full-Stack, Real-Time Network Threat Sniffing & Analytics Platform**\n\n[![Java](https://img.shields.io/badge/Java-17%2B-orange.svg?style=flat-square&logo=openjdk)](https://www.oracle.com/java/)\n[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.5-brightgreen.svg?style=flat-square&logo=springboot)](https://spring.io/projects/spring-boot)\n[![React](https://img.shields.io/badge/React-18.3-61DAFB.svg?style=flat-square&logo=react)](https://reactjs.org/)\n[![Vite](https://img.shields.io/badge/Vite-5.3-646CFF.svg?style=flat-square&logo=vite)](https://vitejs.dev/)\n[![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-4479A1.svg?style=flat-square&logo=mysql)](https://www.mysql.com/)\n[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg?style=flat-square)](LICENSE)\n\n---\n\n## 📌 Executive Overview\n\nThe **Intrusion Detection System (IDS)** is a high-performance network security platform engineered to inspect live packet streams, apply stateful heuristic threat detection algorithms, and deliver real-time security alerts to a modern browser dashboard with sub-50ms latency.\n\nBy interfacing directly with the host machine's Network Interface Card (NIC) via native C-bindings (**Pcap4j** / **Npcap**), the backend sniffs OSI Layer 3 (IPv4) and Layer 4 (TCP/UDP/ICMP) packets. Identified threats are persisted to a **MySQL** database for forensic auditing and simultaneously broadcasted to a **React 18** frontend over **STOMP WebSockets**.\n\n---\n\n## ✨ Key Portfolio Highlights\n\n- ⚡ **Zero-Latency Real-Time Alerting:** Uses STOMP over WebSockets to stream security alerts from packet capture to browser rendering in $< 50\\text{ms}$.\n- 🔍 **Low-Level Bitwise Protocol Parsing:** Performs deep header analysis (TCP flags bitwise masking) to detect stealth reconnaissance techniques like **Xmas Scans**, **Null Scans**, and rapid **SYN Scans**.\n- 🧪 **Built-In Attack Injection Simulator:** Includes an embedded attack simulation engine allowing operators to inject synthetic threat vectors (DDoS Floods, Port Sweeps, DB Breaches) via REST endpoints or the UI dashboard for testing and demonstrations.\n- 📊 **Interactive Security Operations Dashboard:** Built with React 18, Vite, and Recharts, featuring animated key metrics, live scrolling alert logs, search/filtering by severity, and temporal activity graphs.\n- 🗄️ **Persistent Event Auditing:** Asynchronous database persistence layer powered by Spring Data JPA & Hibernate to log security events without blocking high-throughput packet processing.\n\n---\n\n## 🏗️ System Architecture & Data Pipeline\n\nThe system uses a decoupled **Producer-Processor-Consumer** pipeline:\n\n```text\n               ┌──────────────────────────────────────────┐\n               │    Network Interface Card (NIC Wire)     │\n               └────────────────────┬─────────────────────┘\n                                    │ (Native Promiscuous Sniffing)\n                                    ▼\n               ┌──────────────────────────────────────────┐\n               │         Pcap4j Packet Producer           │\n               └────────────────────┬─────────────────────┘\n                                    │ (PacketData Object Stream)\n                                    ▼\n               ┌──────────────────────────────────────────┐\n               │     Thread-Safe Detection Engine         │\n               │  [SYN Scan | ICMP Flood | Risky Port]    │\n               └──────────┬────────────────────┬──────────┘\n                          │                    │\n        (Async DB Store)  │                    │ (WebSocket Event)\n                          ▼                    ▼\n               ┌────────────────────┐┌────────────────────┐\n               │  MySQL Database    ││ STOMP WS Broker    │\n               │  (Alert Entities)  ││ (/topic/alerts)    │\n               └────────────────────┘└─────────┬──────────┘\n                                               │\n                                               ▼\n                               ┌──────────────────────────┐\n                               │ React 18 Operations UI   │\n                               └──────────────────────────┘\n```\n\n### Data Pipeline Flow\n1. **Packet Capture (Producer):** Native thread hooks into the host NIC using Pcap4j/Npcap, wrapping raw byte streams into structured `PacketData` domain models.\n2. **Detection Engine (Processor):** Evaluates `PacketData` across a chain of modular `Detector` implementations using stateful rolling windows and TCP flag inspection.\n3. **Alert Broadcasting (Consumer):** Triggered `AlertEvent` objects are dispatched concurrently—asynchronously saved to MySQL and published via WebSocket `/topic/alerts`.\n4. **Operations Dashboard (Presentation):** React frontend consumes WebSocket frames to render dynamic threat counters, temporal distribution charts, and filterable log feeds.\n\n---\n\n## 🛡️ Threat Detectors Implemented\n\n| Detector Engine | Logic & Algorithm | Trigger Condition | Severity Level |\n| :--- | :--- | :--- | :--- |\n| **SYN Sweep Detector** | Stateful sliding temporal window tracking unique target ports per source IP. Bitwise flag check: `tcpFlags == SYN`. | $> 15$ unique ports accessed within rolling $10\\text{s}$ window. | `HIGH` / `CRITICAL` |\n| **Stealth Scan Detector** | Inspects TCP control flag combinations for illegal states.<br>• **Null Scan:** No flags set (`0x00`).<br>• **Xmas Scan:** `FIN`, `PSH`, `URG` all set (`0x29`). | Packet header matches illegal TCP flag mask. | `CRITICAL` |\n| **ICMP Flood Detector** | Monitors rolling ICMP echo request frequencies per source IP. | $> 50$ ICMP packets within rolling $10\\text{s}$ window. | `HIGH` |\n| **Risky Port Detector** | Flags connection attempts targeting sensitive or vulnerable service ports (e.g. 22/SSH, 23/Telnet, 3389/RDP, 3306/MySQL). | Dest Port matches restricted port list. | `MEDIUM` / `HIGH` |\n\n---\n\n## 💻 Tech Stack\n\n### Backend\n- **Core:** Java 17, Spring Boot 3.2.5\n- **Packet Capture:** Pcap4j 1.8.2 (`libpcap`/`Npcap` wrapper)\n- **Web & Real-Time:** Spring Web, Spring WebSocket, STOMP Messaging\n- **Database & ORM:** MySQL 8, Spring Data JPA, Hibernate\n- **Configuration:** Spring Dotenv (`me.paulschwarz:spring-dotenv`)\n\n### Frontend\n- **Framework:** React 18, Vite 5\n- **Communication:** `@stomp/stompjs`, SockJS, Axios\n- **Visualization & UI:** Recharts, Lucide Icons, Custom CSS Modules\n\n---\n\n## 📁 Repository Structure\n\n```text\nIntrusion-detection-system/\n├── .env                       # Environment & MySQL Database configuration\n├── pom.xml                    # Maven dependencies & build configuration\n├── startup.bat                # One-click Windows startup script\n├── Project_Documentation.md   # Comprehensive technical manual\n├── README.md                  # System overview & portfolio documentation\n├── frontend/                  # React 18 + Vite frontend\n│   ├── package.json           # Frontend dependencies & scripts\n│   ├── vite.config.js         # Vite configuration\n│   └── src/                   # React components & UI logic\n└── src/\n    └── main/\n        ├── java/com/ids/\n        │   ├── Main.java      # Spring Boot application entry point\n        │   ├── api/           # REST Controllers, DTOs, WebSockets & Simulator\n        │   ├── capture/       # Native Pcap4j NIC interface listener\n        │   ├── config/        # Environment & CLI argument parser\n        │   ├── detection/     # Stateful Detection Engine & rulesets\n        │   ├── model/         # PacketData & AlertEvent domain models\n        │   └── output/        # Console & file alert loggers\n        └── resources/\n            └── application.properties  # Spring Boot & Database configuration\n```\n\n---\n\n## ⚙️ Prerequisites & Setup\n\n### Requirements (Windows)\n1. **Java Development Kit (JDK):** Version 17 or higher\n2. **Apache Maven:** Version 3.9+\n3. **Node.js:** Version 18+ (with `npm`)\n4. **MySQL Database:** Version 8.0+\n5. **Npcap Driver:** Install [Npcap](https://npcap.com/) with **\"WinPcap API Compatibility Mode\"** checked.\n6. **Administrator Privileges:** Command Prompt / PowerShell must run as Administrator to bind to network interfaces in promiscuous mode.\n\n---\n\n## 🚀 Quick Start Guide\n\n### 1. Database Setup\nCreate a MySQL database named `ids_db`:\n```sql\nCREATE DATABASE ids_db;\n```\n\n### 2. Environment Configuration\nEdit `.env` in the project root with your MySQL credentials and NIC interface details:\n```ini\nIDS_IFACE=Ethernet\nIDS_WINDOW=10\nIDS_SYN_THRESHOLD=15\nIDS_ICMP_THRESHOLD=50\nIDS_LOG_FILE=alerts.log\n\n# MySQL Credentials\nDB_HOST=127.0.0.1\nDB_PORT=3306\nDB_NAME=ids_db\nDB_USERNAME=root\nDB_PASSWORD=your_mysql_password\n```\n\n### 3. Running the Application\n\n#### Option A: Automated One-Click Launch (Windows)\nDouble-click [`startup.bat`](file:///e:/My%20projects/Intrusion-detection-system/startup.bat) or run from an Administrator Terminal:\n```cmd\n.\\startup.bat\n```\n\n#### Option B: Manual Terminal Execution\n\n1. **Start Backend (Administrator Terminal):**\n   ```bash\n   mvn spring-boot:run\n   ```\n   *The backend will boot on `http://localhost:8080` and start packet capture.*\n\n2. **Start Frontend (Second Terminal):**\n   ```bash\n   cd frontend\n   npm install\n   npm run dev\n   ```\n   *The frontend dashboard will open at `http://localhost:5173`.*\n\n---\n\n## 🔌 API & WebSocket Reference\n\n### REST API Endpoints\n\n| Method | Endpoint | Description |\n| :--- | :--- | :--- |\n| `GET` | `/api/alerts` | Retrieve paginated historical alerts from MySQL (`page`, `size`, `severity`). |\n| `GET` | `/api/stats` | Retrieve aggregate metrics (Total Alerts, High/Critical counts, Top Attack Sources). |\n| `POST` | `/api/simulate/attack` | Inject synthetic attack traffic (Params: `type`, `count`, `targetPort`). |\n\n### WebSocket Broker Channels\n\n| Protocol | Destination Channel | Description |\n| :--- | :--- | :--- |\n| **STOMP / WebSocket** | `/topic/alerts` | Real-time push channel emitting JSON payload on every detected `AlertEvent`. |\n\n---\n\n## 📜 License\n\nDistributed under the **Apache License 2.0**. See [`LICENSE`](file:///e:/My%20projects/Intrusion-detection-system/LICENSE) and [`NOTICE`](file:///e:/My%20projects/Intrusion-detection-system/NOTICE) for details.\n",
+  "pdf-editor": "# 📄 Advanced PDF Editor & Toolkit\n\n[![React](https://img.shields.io/badge/React-19.2-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)\n[![Vite](https://img.shields.io/badge/Vite-7.2-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)\n[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)\n[![PDF-Lib](https://img.shields.io/badge/PDF--Lib-1.17-FF4B4B?style=for-the-badge&logo=adobe-acrobat-reader&logoColor=white)](https://pdf-lib.js.org/)\n[![PWA Ready](https://img.shields.io/badge/PWA-Ready-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)\n[![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)\n\n> A modern, high-performance, **100% client-side** PDF manipulation suite built with React 19, Vite, Tailwind CSS, `pdf-lib`, and `pdfjs-dist`. Process, merge, split, reorder, rotate, compress, and edit PDF documents locally in your browser with complete privacy and zero server latency.\n\n---\n\n## ✨ Features\n\n- **🔒 100% Local & Secure (Privacy First)**  \n  All operations run entirely in the browser using WebAssembly / JavaScript PDF engines. Your sensitive documents never leave your machine.\n\n- **🧩 PDF Merging & Reordering**  \n  Combine multiple PDF documents into a single file. Smooth drag-and-drop page reordering powered by `@dnd-kit`.\n\n- **✂️ Advanced Splitting & Extraction**  \n  Split PDFs into custom page ranges, fixed page blocks, or individual pages. Export extracted pages directly or as a compressed `.zip` bundle using `JSZip`.\n\n- **🗜️ Smart PDF Compression Engine**  \n  Reduce file sizes using adaptive canvas downsampling, color space reduction, and target size estimation with worker thread support.\n\n- **🔄 Page Rotation & Management**  \n  Rotate individual pages in 90° increments, re-arrange thumbnails visually, or delete unnecessary pages before saving.\n\n- **✏️ Interactive Visual Editor & Annotations**  \n  Render high-fidelity page previews with PDF.js and draw/annotate directly onto pages.\n\n- **⚡ Progressive Web App (PWA)**  \n  Installable desktop/mobile experience with offline access enabled by `vite-plugin-pwa`.\n\n- **🎨 Modern Dynamic UI**  \n  Sleek glassmorphism dark/light aesthetic designed with Tailwind CSS, Framer Motion animations, and custom typography (Outfit).\n\n---\n\n## 🛠️ Tech Stack & Dependencies\n\n### Core Framework & Build Tool\n- **Framework**: [React 19](https://react.dev/)\n- **Build Tool**: [Vite 7](https://vitejs.dev/)\n- **Language**: JavaScript (ES Next) / JSX\n\n### PDF Processing Engines\n- **[pdf-lib](https://pdf-lib.js.org/)**: Pure JavaScript PDF creation, merging, splitting, and low-level byte manipulation.\n- **[pdfjs-dist (PDF.js)](https://mozilla.github.io/pdf.js/)**: High-speed canvas-based PDF rendering engine for accurate page preview generation.\n\n### UI & Drag and Drop\n- **Styling**: [Tailwind CSS 3](https://tailwindcss.com/)\n- **Animations**: [Framer Motion](https://www.framer.com/motion/)\n- **Icons**: [Lucide React](https://lucide.dev/)\n- **Drag & Drop**: [`@dnd-kit/core`](https://dndkit.com/), `@dnd-kit/sortable`, `@dnd-kit/utilities`\n\n### Utilities & Progressive Web App\n- **Compression & Archiving**: [JSZip](https://stuk.github.io/jszip/)\n- **Offline / PWA**: [Vite Plugin PWA](https://vite-pwa-org.netlify.app/)\n\n---\n\n## 🚀 Getting Started\n\n### Prerequisites\n\nMake sure you have Node.js installed on your machine:\n- **Node.js**: `v18.0.0` or higher\n- **npm**: `v9.0.0` or higher\n\n### Installation\n\n1. **Clone the repository**:\n   ```bash\n   git clone https://github.com/Govind-Madhav/Pdf-editor.git\n   cd Pdf-editor\n   ```\n\n2. **Install dependencies**:\n   ```bash\n   npm install\n   ```\n\n3. **Start the development server**:\n   ```bash\n   npm run dev\n   ```\n   Open your browser and navigate to `http://localhost:5173`.\n\n### Building for Production\n\nTo generate an optimized production bundle:\n\n```bash\nnpm run build\n```\n\nPreview the production build locally:\n\n```bash\nnpm run preview\n```\n\n---\n\n## 🏗️ Architecture & Processing Workflow\n\n```mermaid\ngraph TD\n    A[User Selects / Drops PDF Files] --> B[DropZone & File Verification]\n    B --> C[PDF.js Rendering Engine]\n    C --> D[Generate Page Thumbnails & Metadata]\n    \n    D --> E{User Operations}\n    E -->|Merge & Drag-Reorder| F[dnd-kit Drag Engine & pdf-lib Merger]\n    E -->|Split & Extract| G[Range Parser & JSZip Exporter]\n    E -->|Compress| H[Canvas Downsampler & Target Engine]\n    E -->|Rotate / Annotate| I[Page Editor & Annotation Layer]\n\n    F --> J[Client-Side File Export & Download]\n    G --> J\n    H --> J\n    I --> J\n```\n\n---\n\n## 🌟 Portfolio Highlights\n\n- **Zero Backend Dependency**: Highlights full frontend capability in handling binary data, ArrayBuffers, and web workers.\n- **Complex UI State Management**: Demonstrates responsive drag-and-drop list management and canvas interaction.\n- **PWA Capabilities**: Showcases modern web standards including offline caching and standalone app installability.\n\n---\n\n## 📜 License\n\nDistributed under the MIT License. See `LICENSE` for details.\n\n---\n\n<p align=\"center\">\n  Crafted with ❤️ by <a href=\"https://github.com/Govind-Madhav\">Govind Madhav</a>\n</p>",
+  "lung-cancer-detection": "# 🫁 Multi-Model AI Lung Cancer Detection System\n\n[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)\n[![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)\n[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)\n[![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)\n[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)\n[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)\n[![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)\n\nA medical-grade, full-stack decision support web platform designed for AI-assisted lung cancer detection from CT scans. Built with a **FastAPI + PyTorch** backend delivering multi-model inference and Grad-CAM explainability heatmaps, alongside a **React 18 + TypeScript** frontend adhering strictly to clinical UX and data safety standards.\n\n---\n\n## 🌟 Key Features\n\n### 🧠 AI & Backend Capabilities\n- **Multi-Model Inference Pipeline:** Deep Learning models for binary risk classification (Benign / Malignant) and nodule risk staging (Low / Medium / High).\n- **Explainable AI (XAI):** Integrated Grad-CAM spatial activation heatmaps overlaid onto CT scans, allowing medical professionals to inspect regions of interest.\n- **Medical Imaging Support:** Capable of ingesting 2D/3D CT image formats (NIfTI via `nibabel`, DICOM, standard image formats).\n- **Robust Persistence & Logging:** SQLAlchemy ORM database layer supporting MySQL and SQLite, with audit logging and patient reference abstraction (`external_ref`).\n\n### ⚕️ Clinical UX & Safety Design\n- **Deterministic UI Matrix:** Every backend state (`SUCCESS`, `INCONCLUSIVE`, `MODEL_ERROR`, `INPUT_INVALID`) maps strictly to a single pre-defined clinical UI rendering.\n- **Explicit Uncertainty Handling:** Treats `INCONCLUSIVE` as a valid, first-class prediction outcome rather than forcing low-confidence guesses.\n- **Privacy-First Architecture:** Zero Protected Health Information (PHI) storage. CT scan images are processed in-memory and discarded.\n- **Accessibility & Clinical Styling:** High-contrast WCAG AA compliant palette, solid UI components (no distracting glassmorphism on diagnostic result cards), and mandatory ethical disclaimer modals.\n\n---\n\n## 🏗️ System Architecture\n\n```mermaid\nflowchart TD\n    A[User / Clinician] -->|Uploads CT Scan| B[React 18 + TypeScript Frontend]\n    B -->|Mandatory Medical Disclaimer Check| C{Disclaimer Accepted?}\n    C -- No --> D[Block Interface / Show Modal]\n    C -- Yes --> E[POST /api/v1/predict]\n    E --> F[FastAPI REST API]\n    F -->|In-Memory Image Buffer| G[PyTorch Deep Learning Engine]\n    G -->|Binary + Staging Classification| H[Inference Engine]\n    G -->|Spatial Activation Mapping| I[Grad-CAM Heatmap Service]\n    H --> J[SQLAlchemy DB Audit Log]\n    I --> K[Prediction Response JSON]\n    H --> K\n    K --> L[Frontend Deterministic UI Matrix]\n    L -->|SUCCESS| M[Show Image + Risk Badge + Heatmap]\n    L -->|INCONCLUSIVE| N[Show Locked Guidance Text - No Risk Badge]\n    L -->|MODEL_ERROR| O[Show Retry Guidance Error Boundary]\n```\n\n---\n\n## 📂 Project Structure\n\n```\nlung_cancer_project/\n├── backend/                  # FastAPI & PyTorch Backend\n│   ├── app/\n│   │   ├── api/             # REST Endpoints (predict, health, metrics, patients)\n│   │   ├── core/            # Config, Security, Exception Handlers\n│   │   ├── db/              # SQLAlchemy Models & DB Session Management\n│   │   ├── services/        # Inference Engine & Grad-CAM Services\n│   │   └── main.py          # FastAPI App Entrypoint\n│   ├── ml_train/            # Model Training Scripts & Notebooks\n│   ├── models/              # Pretrained PyTorch Weights (.pth / .onnx)\n│   ├── Dockerfile           # Backend Container Specification\n│   ├── requirements.txt     # Python Dependencies\n│   └── setup_mysql.py       # Database Initialization Utility\n│\n├── frontend/                 # React 18 + TypeScript Frontend\n│   ├── src/\n│   │   ├── pages/           # Home, Predict, Result, Metrics, Ethics\n│   │   ├── components/      # Medical UI components (ResultCard, ExplainabilityViewer)\n│   │   ├── services/        # Axios API Client & Prediction Services\n│   │   ├── hooks/           # Custom React Hooks (usePrediction, useDisclaimer)\n│   │   └── schemas/         # TypeScript API Data Contracts\n│   ├── package.json         # Node Dependencies\n│   ├── tailwind.config.js   # Custom Clinical Color Palette\n│   └── vite.config.ts       # Vite Build Configuration\n│\n└── README.md                 # Project Documentation\n```\n\n---\n\n## 🚀 Getting Started\n\n### Prerequisites\n- **Python:** 3.10 or higher\n- **Node.js:** v18 or higher\n- **Package Managers:** `pip` and `npm`\n- *(Optional)* **Docker:** For containerized execution\n\n---\n\n### 1. Backend Setup\n\n```bash\n# Navigate to backend directory\ncd backend\n\n# Create and activate virtual environment\npython -m venv .venv\n# On Windows:\n.venv\\Scripts\\activate\n# On Linux/macOS:\nsource .venv/bin/activate\n\n# Install dependencies\npip install -r requirements.txt\n\n# Run database setup (SQLite / MySQL)\npython setup_mysql.py\n\n# Start the FastAPI development server\nuvicorn app.main:app --reload --port 8000\n```\n> The API will be available at `http://localhost:8000`.  \n> Interactive OpenAPI documentation: `http://localhost:8000/docs`\n\n---\n\n### 2. Frontend Setup\n\n```bash\n# Open a new terminal and navigate to frontend directory\ncd frontend\n\n# Install Node packages\nnpm install\n\n# Start Vite dev server\nnpm run dev\n```\n> The web application will be available at `http://localhost:3000`.\n\n---\n\n### 3. Docker Deployment (Optional)\n\n```bash\n# Build backend image\ndocker build -t lung-cancer-backend ./backend\n\n# Run container\ndocker run -d -p 8000:8000 --name lung_cancer_api lung-cancer-backend\n```\n\n---\n\n## 🔌 API Reference Highlights\n\n| Endpoint | Method | Description |\n| :--- | :--- | :--- |\n| `POST /api/v1/predict` | `POST` | Upload CT scan file to receive prediction status, risk level, confidence scores, and Grad-CAM heatmap. |\n| `GET /api/v1/health` | `GET` | API health check and DB connection verification. |\n| `GET /api/v1/metrics` | `GET` | Fetch model performance evaluation metrics (Sensitivity, Specificity, AUC-ROC). |\n| `GET /api/v1/patients/` | `GET` | Retrieve anonymized patient reference logs. |\n\n---\n\n## 🛡️ Medical Ethics & Clinical Safety Disclosures\n\n1. **Decision Support Tool Only:** This software is designed strictly as a clinical decision-support assistant and is **not** an autonomous diagnostic device. Final medical diagnoses must always be performed by licensed radiologists.\n2. **Explicit Handling of Uncertainty:** When confidence metrics fall below clinical safety thresholds, the system defaults to an `INCONCLUSIVE` state, explicitly directing the user toward further expert evaluation.\n3. **Data Privacy:** Patient imagery is processed strictly in-memory during inference and is never stored on disk or shared with third parties.\n\n---\n\n## 📄 License\n\nDistributed under the MIT License. See [`LICENSE`](file:///e:/My%20projects/lung_cancer_project/LICENSE) for more information.\n",
+  "authcore": "# Auth Module – The Universal Authentication Engine\r\n\r\nThe **Auth Module** (`auth-engine`) is a deeply decoupled, plug-and-play authentication engine. It works for simple **single-role** apps or complex **multi-role, multi-tenant** platforms, and is designed to **integrate with other auth systems** (OAuth, SAML, custom IdPs) through a single, consistent API.\r\n\r\n---\r\n\r\n## Project structure\r\n\r\n```\r\n├── auth-engine/          # Backend auth engine\r\n│   ├── core/             # Identity, Session, Token, Claims, Policy, PasswordReset, Events\r\n│   ├── middleware/      # authenticate, authorize\r\n│   ├── router/          # /auth routes\r\n│   ├── adapters/storage/ # Mock, SQLite (add your own: Postgres, Mongo, Redis)\r\n│   ├── db/               # Drizzle schema and connection (SQLite)\r\n│   ├── server.js         # Demo server\r\n│   └── .env.example\r\n├── frontend/             # React + Vite demo UI\r\n│   ├── src/\r\n│   │   ├── lib/authApi.js  # API URL, token storage, refresh, logout\r\n│   │   └── components/     # Login, Register, Forgot/Reset password, Dashboard\r\n│   └── .env.example\r\n└── README.md\r\n```\r\n\r\n---\r\n\r\n## Architecture & core philosophy\r\n\r\nCore responsibilities are split into separate modules:\r\n\r\n1. **Identity Engine** – Password hashing, registration, user lookup.\r\n2. **Session Engine** – Session IDs, refresh tokens, rotation (anti-replay), expiry.\r\n3. **Token Engine** – JWT sign/verify, opaque refresh and reset tokens.\r\n4. **Claims Engine** – Map user/session/context to roles, permissions, tenant.\r\n5. **Policy Engine** – Boolean evaluation for “can this user do this?”.\r\n6. **Password Reset** – Forgot-password flow (token generation, single-use consume).\r\n\r\n### Storage adapter pattern\r\n\r\nThe engine does **not** assume a database. You inject a **Storage Adapter** that implements:\r\n\r\n- **Identity**: `createUser`, `findUserByIdentifier`, `findUserById`, `updatePassword`\r\n- **Sessions**: `createSession`, `findSession`, `updateSessionToken`, `revokeSession`, `deleteExpiredSessions`\r\n- **Password reset** (optional): `createPasswordResetToken`, `findAndConsumePasswordResetToken`\r\n\r\nAdapters are provided for **Mock** (in-memory) and **SQLite** (Drizzle). You can add Postgres, MongoDB, Redis, etc., without changing core logic.\r\n\r\n---\r\n\r\n## Getting started\r\n\r\n### 1. Backend (auth-engine)\r\n\r\n```bash\r\ncd auth-engine\r\nnpm install\r\ncp .env.example .env   # Edit with your JWT_SECRET and CORS_ORIGIN\r\nnpm run db:push        # Create/update SQLite tables (tenant_id, password_reset_tokens)\r\nnpm run dev\r\n```\r\n\r\nServer runs at `http://localhost:3000`. Env options: `PORT`, `CORS_ORIGIN`, `JWT_SECRET`, `ACCESS_EXPIRY`, `REFRESH_EXPIRY_MS`.\r\n\r\n### 2. Frontend (demo)\r\n\r\n```bash\r\ncd frontend\r\nnpm install\r\ncp .env.example .env   # Set VITE_API_URL=http://localhost:3000\r\nnpm run dev\r\n```\r\n\r\nOpen `http://localhost:5173`. Use **Forgot password?** on login; in development the reset token is printed in the auth-engine console so you can paste it into the Reset Password form.\r\n\r\n### 3. Initialize in your own project\r\n\r\n```javascript\r\nconst express = require('express');\r\nconst Auth = require('./auth-engine/index');\r\nconst YourStorageAdapter = require('./your-adapter');\r\n\r\nconst app = express();\r\napp.use(express.json());\r\n\r\nconst storageAdapter = new YourStorageAdapter();\r\n\r\nconst claimsResolver = async ({ userId, sessionId, context }) => {\r\n    return { roles: ['user', 'admin'], tenant: context.tenant };\r\n};\r\n\r\nconst policyResolver = async ({ policy, claims, context }) => {\r\n    if (policy === 'adminOnly') return claims.roles.includes('admin');\r\n    return true;\r\n};\r\n\r\nconst authSystem = Auth.init({\r\n    storageAdapter,\r\n    claimsResolver,\r\n    policyResolver,\r\n    jwtSecret: process.env.JWT_SECRET,\r\n    accessExpiry: '15m',\r\n    refreshExpiryMs: 7 * 24 * 60 * 60 * 1000\r\n});\r\n\r\napp.use('/auth', authSystem.router);\r\n```\r\n\r\n---\r\n\r\n## Protecting routes\r\n\r\n- **Authenticate only** (any logged-in user):\r\n\r\n```javascript\r\napp.get('/api/profile', authSystem.authenticate, (req, res) => {\r\n    res.json({ userId: req.identity.id, claims: req.claims });\r\n});\r\n```\r\n\r\n- **Authenticate + authorize by policy**:\r\n\r\n```javascript\r\napp.delete('/api/admin/users', authSystem.authenticate, authSystem.authorize('adminOnly'), (req, res) => {\r\n    res.json({ message: 'Done' });\r\n});\r\n```\r\n\r\n---\r\n\r\n## Forgot password & reset\r\n\r\n1. **Request reset**  \r\n   Client: `POST /auth/forgot-password` with `{ identifier }` (or `email`).  \r\n   Server: If user exists, creates a short-lived reset token, then emits `PASSWORD_RESET_REQUESTED` with `{ userId, identifier, rawToken, expiresAt }`. Your app should send an email with a link containing the token (e.g. `https://yourapp.com/reset?token=...`).\r\n\r\n2. **Reset password**  \r\n   Client: `POST /auth/reset-password` with `{ token, newPassword }`.  \r\n   Server: Validates token (single-use), updates password, emits `PASSWORD_RESET_COMPLETED`.\r\n\r\n**Handling the event (e.g. send email):**\r\n\r\n```javascript\r\nauthSystem.onPasswordResetRequested(({ identifier, rawToken, expiresAt }) => {\r\n    const resetLink = `https://yourapp.com/reset?token=${rawToken}`;\r\n    await sendEmail(identifier, 'Reset your password', resetLink);\r\n});\r\n```\r\n\r\nIn development, the demo server logs the reset token to the console so you can test without email.\r\n\r\n---\r\n\r\n## Integrating with other auth systems (universal / adaptive)\r\n\r\nTo keep one consistent auth surface (JWT + session) while supporting external IdPs (OAuth, SAML, etc.):\r\n\r\n1. Implement an **external auth resolver** that, given a provider and token (and optional profile), validates the token with the external system and returns your internal user id (and optionally creates/links the user).\r\n2. Pass it into `Auth.init` as `externalAuthResolver`.\r\n3. Clients call `POST /auth/external` with `{ provider, token, profile? }` and receive the same `accessToken`, `refreshToken`, `sessionId` as with local login.\r\n\r\nExample:\r\n\r\n```javascript\r\nconst externalAuthResolver = async ({ provider, token, profile, req }) => {\r\n    if (provider === 'google') {\r\n        const payload = await verifyGoogleToken(token);  // your OAuth verification\r\n        let user = await storageAdapter.findUserByIdentifier(payload.email);\r\n        if (!user) {\r\n            user = await storageAdapter.createUser(payload.email, '', { name: payload.name });\r\n        }\r\n        return { userId: user.id };\r\n    }\r\n    return null;\r\n};\r\n\r\nconst authSystem = Auth.init({\r\n    storageAdapter,\r\n    claimsResolver,\r\n    policyResolver,\r\n    jwtSecret: process.env.JWT_SECRET,\r\n    externalAuthResolver\r\n});\r\n```\r\n\r\nAfter that, the rest of your app uses `authSystem.authenticate` and `authSystem.authorize` the same way for both local and external logins.\r\n\r\n---\r\n\r\n## Event-driven hooks\r\n\r\n```javascript\r\nauthSystem.onLoginSuccess(({ userId, sessionId }) => { /* ... */ });\r\nauthSystem.onLoginFailure(({ identifier, reason }) => { /* ... */ });\r\nauthSystem.onSessionCreated(({ sessionId, userId, tenantId }) => { /* ... */ });\r\nauthSystem.onSessionRevoked(({ sessionId, userId }) => { /* ... */ });\r\nauthSystem.onTokenRefresh(({ sessionId, userId }) => { /* ... */ });\r\nauthSystem.onPolicyDenied(({ userId, policy, route }) => { /* ... */ });\r\nauthSystem.onPasswordResetRequested(({ userId, identifier, rawToken, expiresAt }) => { /* send email */ });\r\nauthSystem.onPasswordResetCompleted(() => { /* ... */ });\r\n```\r\n\r\n---\r\n\r\n## API reference (`/auth`)\r\n\r\n| Method | Endpoint | Body | Response |\r\n|--------|----------|------|----------|\r\n| POST | `/auth/register` | `{ email?, identifier, password, metadata? }` | `{ userId }` |\r\n| POST | `/auth/login` | `{ email?, identifier, password }` | `{ accessToken, refreshToken, sessionId, expiresIn }` |\r\n| POST | `/auth/refresh` | `{ refreshToken, sessionId }` | `{ accessToken, refreshToken, sessionId }` |\r\n| POST | `/auth/logout` | `{ sessionId }` | `{ message }` |\r\n| POST | `/auth/forgot-password` | `{ email?, identifier }` | `{ message }` (always 200) |\r\n| POST | `/auth/reset-password` | `{ token, newPassword }` | `{ message }` |\r\n| POST | `/auth/external` | `{ provider, token, profile? }` | Same as login (only if `externalAuthResolver` is set) |\r\n\r\nClient should store `accessToken`, `refreshToken`, and `sessionId` (e.g. in memory or localStorage). Use `sessionId` for refresh and logout. On 401, call `/auth/refresh` with `refreshToken` and `sessionId`, then retry the request with the new access token.\r\n\r\n---\r\n\r\n## Options\r\n\r\n- **trustJwtClaims** (default `false`): If `true`, claims are read from the JWT payload instead of resolving on every request (faster, but role changes apply only after re-login or refresh).\r\n\r\n---\r\n\r\n## License\r\n\r\nISC.\r\n",
+  "dbt-project-wallet": "# DBT Project Wallet\r\n\r\nA full-stack wallet application with modular authentication and wallet engines.\r\n\r\nThe current UI focuses on the user wallet experience: dashboard balance summary, recent transactions with a full history page, and a local profile editor that includes username and phone number. Admin console entry points are no longer exposed in the frontend.\r\n\r\n> [!NOTE]\r\n> **Modular Engines & Full-Stack Integration**:\r\n> - **Modular Engines**: The backend incorporates the modular **Auth Engine** (`backend/src/auth-engine` — featuring claims, JWT rotation, session management, and storage adapters) alongside a dedicated **Wallet Engine** (`backend/src/wallet-engine`).\r\n> - **Full-Stack Application**: This repository integrates these modular engines into an end-to-end **Full-Stack Web Application** (Express API + MySQL DB + React/Vite UI), complete with database scripts and a Windows control panel (`setup.bat`).\r\n\r\nFull implementation details are documented in [CHANGELOG.md](CHANGELOG.md).\r\n\r\n## System Architecture\r\n\r\nThe application is built on a **Modular Dual-Engine Architecture** separating security/identity management from financial ledger operations:\r\n\r\n```\r\n+-------------------------------------------------------------------+\r\n|                         React Frontend (Vite)                     |\r\n|            Dashboard | Transactions | Profile | Navigation        |\r\n+-------------------------------------------------------------------+\r\n                                  |\r\n                                  v\r\n+-------------------------------------------------------------------+\r\n|                        Express Backend API                        |\r\n|                                                                   |\r\n|  +---------------------------+   +-----------------------------+  |\r\n|  |        Auth Engine        |   |        Wallet Engine        |  |\r\n|  |  - JWT Session/Rotation   |   |  - Double-Entry Ledger      |  |\r\n|  |  - Password/Verification  |   |  - Idempotency Reservation |  |\r\n|  |  - Security & Rate Limits |   |  - Balance Derivation (SUM) |  |\r\n|  +---------------------------+   +-----------------------------+  |\r\n|                |                                |                 |\r\n|                v                                v                 |\r\n|  +---------------------------+   +-----------------------------+  |\r\n|  |   Auth Storage Adapters   |   |   Wallet Storage Adapter    |  |\r\n|  | - KnexAuthAdapter (Knex)  |   | - MysqlWalletAdapter(MySQL) |  |\r\n|  | - PostgresAuthAdapter(PG) |   +-----------------------------+  |\r\n|  | - sqlite.js (SQLite)      |                                    |\r\n|  | - mock.js (In-Memory)     |                                    |\r\n|  +---------------------------+                                    |\r\n+----------------|--------------------------------|-----------------+\r\n                 v                                v\r\n+-------------------------------------------------------------------+\r\n|                     Database Persistence Layer                    |\r\n|   MySQL 8+ (Active App)  |  PostgreSQL / SQLite (Supported Engine)|\r\n|   (ACID Transactions, Row Locking, Idempotency & Audit Triggers)  |\r\n+-------------------------------------------------------------------+\r\n```\r\n\r\n### Key Architectural Highlights\r\n- **Dual-Engine Modular Backend**:\r\n  - **Auth Engine Adapters**: Offers flexible database storage adapters in `backend/src/auth-engine/adapters/storage/`:\r\n    - `KnexAuthAdapter.js`: Universal ORM/query builder adapter (supports MySQL, PostgreSQL, SQLite).\r\n    - `PostgresAuthAdapter.js`: Native PostgreSQL storage adapter (`$1, $2` syntax).\r\n    - `sqlite.js`: SQLite local database adapter.\r\n    - `mock.js`: In-memory storage adapter for unit tests.\r\n  - **Wallet Engine Adapter**:\r\n    - `MysqlWalletAdapter.js`: Active storage adapter in `backend/src/wallet-engine/adapters/storage/` optimized for MySQL 8+ ACID transactions, row-level locking (`FOR UPDATE`), and trigger-based auditing.\r\n  - **Admin Engine**: REST endpoints for administrative oversight, ledger auditing, and security log reviews.\r\n- **Financial Data Integrity**:\r\n  - **Idempotency**: Utilizes `transaction_refs` to prevent duplicate billing or double-spending on retries.\r\n  - **Concurrency Control**: Implements SQL row-level locking (`SELECT ... FOR UPDATE`) during withdrawal and transfer workflows.\r\n  - **Database Audit Triggers**: Automatically records audit logs on ledger mutations for compliance and traceability.\r\n- **Modern React Frontend**:\r\n  - Modular UI built with Vite, React hooks, custom context, dynamic dark/light themes, and responsive wallet dashboard views.\r\n\r\n## Tech Stack\r\n- **Backend**: Node.js, Express, MySQL 8+ (Knex.js + `mysql2` connection pool)\r\n- **Frontend**: React, Vite, Vanilla CSS\r\n- **Auth**: Modular Auth Engine (JWT, refresh token rotation, email verification)\r\n- **Database**: Relational SQL schema with triggers, views, and row-level locking\r\n\r\n## Current Frontend Flow\r\n- Dashboard: shows recent transactions on the left and the available balance on the right\r\n- Transactions: opens a separate full-history page from the dashboard \"More\" action\r\n- Profile: lets the user edit username, phone number, display name, email, and local notification preferences\r\n- Withdrawal security: OTP verification, device/IP tracking, and pending withdrawal review are part of the wallet flow\r\n- Support: users can create and review support tickets from the wallet routes\r\n- Admin: frontend access removed; backend admin code remains in the repository but is not linked in the app shell\r\n\r\n## Prerequisites\r\n- Node.js 20+ (LTS recommended)\r\n- npm\r\n- MySQL 8+\r\n\r\n## Environment Setup\r\n1. Copy .env.example to .env\r\n2. Update values in .env, especially:\r\n- DATABASE_URL\r\n- JWT_SECRET\r\n\r\nExample DATABASE_URL format:\r\n\r\nmysql://root:your_password@127.0.0.1:3306/WalletDB\r\n\r\n## Easy Setup & Control Panel (Windows)\r\nFor a convenient interactive menu on Windows, run the following batch script from the project root:\r\n\r\n```cmd\r\nsetup.bat\r\n```\r\n\r\nThis interactive CLI tool allows you to:\r\n- Perform complete project setup (dependency installation + DB initialization)\r\n- Start backend and frontend servers automatically in separate console windows\r\n- Start only the backend or frontend\r\n- Reset/initialize database\r\n- Run database/SQL tests\r\n\r\n---\r\n\r\n## Install and Database Setup (CLI Command)\r\nFrom the project root, run:\r\n\r\nnpm run setup\r\n\r\nThis command will:\r\n- Install dependencies in all project package locations\r\n- Create the database if it does not exist\r\n- Initialize database schema\r\n\r\n## Manual Setup (Optional)\r\nIf you prefer separate steps:\r\n\r\n1. Install all dependencies:\r\n\r\nnpm run install:all\r\n\r\n2. Create and initialize the database:\r\n\r\nnpm run db:setup\r\n\r\n## Run the Project\r\nOpen two terminals from the project root.\r\n\r\n1. Start backend:\r\n\r\nnpm run dev:backend\r\n\r\n2. Start frontend:\r\n\r\nnpm run dev:frontend\r\n\r\n## URLs\r\n- Frontend: http://localhost:5173\r\n- Backend API: http://localhost:3000\r\n\r\n## Useful Scripts\r\n- npm run setup\r\n- npm run install:all\r\n- npm run db:setup\r\n- npm run test\r\n- npm run test:sql\r\n\r\n## Notes\r\n- .env is ignored by git and should never be committed.\r\n- .env.example is safe to share.\r\n- If you change `.env` values such as `ADMIN_IDENTIFIERS`, restart the backend so the new configuration is loaded.\r\n"
 };
 
 export function getProjectReadme(slug: string, dbLongDesc?: string | null): string {
-  // If db text exists and is rich (>300 chars), return it
-  if (dbLongDesc && dbLongDesc.trim().length > 300) {
-    return dbLongDesc;
-  }
-
-  // Try reading from Proof of projects filesystem
+  // 1. Try reading directly from Proof of projects filesystem
   const folderName = FOLDER_MAP[slug];
   if (folderName) {
     try {
       const readmePath = path.join(process.cwd(), "Proof of projects", folderName, "README.md");
       if (fs.existsSync(readmePath)) {
         const content = fs.readFileSync(readmePath, "utf-8");
-        if (content && content.length > 200) {
+        if (content && content.trim().length > 200) {
           return content;
         }
       }
     } catch (e) {
-      // Fallback to static readmes
+      // Fallback
     }
   }
 
-  // Fallback to static rich readmes
-  return STATIC_READMES[slug] || dbLongDesc || "";
+  // 2. Try static rich README bundle
+  const staticReadme = STATIC_READMES[slug];
+  if (staticReadme && staticReadme.trim().length > (dbLongDesc?.trim().length || 0)) {
+    return staticReadme;
+  }
+
+  // 3. Fallback to DB longDesc or empty string
+  return dbLongDesc || staticReadme || "";
 }
