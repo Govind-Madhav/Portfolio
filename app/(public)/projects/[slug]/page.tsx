@@ -24,6 +24,8 @@ interface Props {
 
 import { getProjectReadme } from "@/lib/project-readmes";
 
+import MermaidDiagram from "@/components/ui/MermaidDiagram";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const [project, settings] = await Promise.all([
@@ -305,14 +307,15 @@ export default async function ProjectDetailPage({ params }: Props) {
                       </code>
                     );
                   }
-                  const isMermaid = className?.includes("mermaid");
+                  const codeStr = String(children || "").trim();
+                  const isMermaid = className?.includes("mermaid") || codeStr.startsWith("graph") || codeStr.startsWith("flowchart") || codeStr.startsWith("sequenceDiagram");
+
+                  if (isMermaid) {
+                    return <MermaidDiagram code={codeStr} />;
+                  }
+
                   return (
                     <div className="my-6">
-                      {isMermaid && (
-                        <div className="font-mono text-[11px] text-amber uppercase tracking-wider font-bold mb-2">
-                          📐 System Architecture Diagram
-                        </div>
-                      )}
                       <pre className="bg-[#0b0c10] border border-zinc-800 p-5 overflow-x-auto rounded-xl font-mono text-xs text-zinc-300 shadow-2xl">
                         <code className={className}>{children}</code>
                       </pre>
