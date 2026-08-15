@@ -1,7 +1,23 @@
 import { prisma } from '../lib/prisma'
+import fs from 'fs'
+import path from 'path'
 
 async function main() {
   console.log("Seeding Govind Madhav's Portfolio Data...")
+
+  const proofDir = path.join(process.cwd(), "Proof of projects")
+
+  function getReadmeContent(folderName: string, fallback: string): string {
+    try {
+      const p = path.join(proofDir, folderName, "README.md")
+      if (fs.existsSync(p)) {
+        return fs.readFileSync(p, "utf-8")
+      }
+    } catch (e) {
+      console.warn(`Could not read README for ${folderName}`, e)
+    }
+    return fallback
+  }
 
   // 1. Projects
   const projects = [
@@ -9,7 +25,7 @@ async function main() {
       title: 'Titan Arena - Tournament Platform',
       slug: 'titan-arena',
       description: 'Distributed esports tournament platform supporting automated match orchestration, player rankings, and tournament lifecycle management.',
-      longDesc: 'Architected an event-driven backend using Apache Kafka to process system events such as match completion, wallet transactions, and tournament updates. Built a dedicated Java/Spring Boot bracket engine to compute tournament progress independently from the user API for improved scalability. Developed a Node.js gateway API handling authentication, REST routing, and PostgreSQL persistence with Redis-based session and leaderboard caching. Implemented an internal wallet ledger system for secure prize distribution, transaction tracking, and dispute resolution. Delivered a modern React + Vite frontend with real-time tournament dashboards and Dockerized multi-service deployment.',
+      longDesc: getReadmeContent('Titan arena', 'Architected an event-driven backend using Apache Kafka to process system events such as match completion, wallet transactions, and tournament updates. Built a dedicated Java/Spring Boot bracket engine to compute tournament progress independently from the user API for improved scalability. Developed a Node.js gateway API handling authentication, REST routing, and PostgreSQL persistence with Redis-based session and leaderboard caching. Implemented an internal wallet ledger system for secure prize distribution, transaction tracking, and dispute resolution. Delivered a modern React + Vite frontend with real-time tournament dashboards and Dockerized multi-service deployment.'),
       techStack: ['Java', 'Spring Boot', 'Node.js', 'React.js', 'PostgreSQL', 'Redis', 'Apache Kafka', 'Docker'],
       coverImage: '/projects/titan-arena.png',
       liveUrl: '',
@@ -20,9 +36,9 @@ async function main() {
     {
       title: 'Intrusion Detection System',
       slug: 'intrusion-detection-system',
-      description: 'Built a modular headless authentication engine separating identity verification from authorization policy logic.',
-      longDesc: 'Implemented secure authentication flows using JWT access tokens, refresh tokens, and session rotation with multi-device session support. Designed a database-agnostic Storage Adapter Pattern allowing authentication across different backends (SQLite, MongoDB, PostgreSQL, Redis). Developed flexible authorization through dynamic claims and policy resolvers supporting RBAC and attribute-based access control models. Integrated external identity providers including OAuth and social logins through a unified authentication interface.',
-      techStack: ['Node.js', 'Express.js', 'TypeScript', 'Drizzle ORM', 'SQLite'],
+      description: 'High-performance network security platform inspecting packet streams, applying threat detection algorithms, and streaming real-time alerts.',
+      longDesc: getReadmeContent('Intrusion-detection-system', 'Implemented secure authentication flows using JWT access tokens, refresh tokens, and session rotation with multi-device session support. Designed a database-agnostic Storage Adapter Pattern allowing authentication across different backends (SQLite, MongoDB, PostgreSQL, Redis). Developed flexible authorization through dynamic claims and policy resolvers supporting RBAC and attribute-based access control models. Integrated external identity providers including OAuth and social logins through a unified authentication interface.'),
+      techStack: ['Java', 'Spring Boot', 'React', 'MySQL', 'Pcap4j', 'WebSockets', 'Vite'],
       coverImage: '/projects/intrusion-detection-system.png',
       liveUrl: '',
       githubUrl: 'https://github.com/Govind-Madhav/Intrusion-detection-system',
@@ -33,8 +49,8 @@ async function main() {
       title: 'Infinity Merge - Privacy-First PDF Processing Tool',
       slug: 'pdf-editor',
       description: 'Browser-based tool for PDF merge, split, compress & reorder — no server, full user privacy.',
-      longDesc: 'Developed a privacy-focused browser-based PDF processing tool supporting merging, splitting, compression, and annotation. Implemented client-side document processing using pdf-lib and pdfjs-dist to ensure files remain entirely on the user device. Offloaded heavy operations to Web Workers to maintain responsive UI during large file processing. Built advanced editing capabilities including drag-and-drop page reordering, batch PDF splitting, compression previews, and annotation tools. Implemented Progressive Web App (PWA) support enabling offline usage and installable desktop experience.',
-      techStack: ['React', 'Vite', 'pdf-lib', 'pdfjs-dist', 'Framer Motion', 'Tailwind CSS'],
+      longDesc: getReadmeContent('PDF Editor', 'Developed a privacy-focused browser-based PDF processing tool supporting merging, splitting, compression, and annotation. Implemented client-side document processing using pdf-lib and pdfjs-dist to ensure files remain entirely on the user device. Offloaded heavy operations to Web Workers to maintain responsive UI during large file processing. Built advanced editing capabilities including drag-and-drop page reordering, batch PDF splitting, compression previews, and annotation tools. Implemented Progressive Web App (PWA) support enabling offline usage and installable desktop experience.'),
+      techStack: ['React', 'Vite', 'pdf-lib', 'pdfjs-dist', 'Framer Motion', 'Tailwind CSS', 'PWA'],
       coverImage: '/projects/pdf-editor.png',
       liveUrl: '',
       githubUrl: 'https://github.com/Govind-Madhav/Pdf-editor',
@@ -44,9 +60,9 @@ async function main() {
     {
       title: 'AI-Assisted Lung Cancer Detection System',
       slug: 'lung-cancer-detection',
-      description: 'LSTM-based early detection pipeline trained on sequential medical data and evaluated using multiple metrics.',
-      longDesc: 'Developing a full-stack AI system for lung cancer detection using CT scan datasets (NLST-New-Lesion-LongCT). Implementing hybrid CNN-RNN models for cancer classification and Vision Transformers for tumor staging analysis. Built a FastAPI backend including inference engine, model registry, audit logging, and privacy-aware data handling. Designing explainable AI pipelines using Grad-CAM and attention visualization for model interpretability. Developing a React-based clinical interface for CT scan upload, prediction visualization, and model performance dashboards.',
-      techStack: ['Python', 'FastAPI', 'PyTorch', 'React', 'SQLite'],
+      description: 'Multi-model deep learning clinical support system delivering risk classification and Grad-CAM explainable AI heatmaps.',
+      longDesc: getReadmeContent('lung cancer', 'Developing a full-stack AI system for lung cancer detection using CT scan datasets (NLST-New-Lesion-LongCT). Implementing hybrid CNN-RNN models for cancer classification and Vision Transformers for tumor staging analysis. Built a FastAPI backend including inference engine, model registry, audit logging, and privacy-aware data handling. Designing explainable AI pipelines using Grad-CAM and attention visualization for model interpretability. Developing a React-based clinical interface for CT scan upload, prediction visualization, and model performance dashboards.'),
+      techStack: ['Python', 'FastAPI', 'PyTorch', 'React', 'TypeScript', 'Grad-CAM', 'SQLite'],
       coverImage: '/projects/lung-cancer-detection.png',
       liveUrl: '',
       githubUrl: 'https://github.com/Govind-Madhav/Lung-cancer-detection-using-AI',
@@ -54,16 +70,28 @@ async function main() {
       featured: true
     },
     {
-      title: 'AuthCore - Open-Source Authentication Library',
+      title: 'AuthCore - Universal Authentication Engine',
       slug: 'authcore',
-      description: 'Reusable JWT + RBAC + session management module for Node.js/Express backends.',
-      longDesc: 'Community adopted with 2 GitHub forks.',
-      techStack: ['JavaScript', 'Node.js', 'Express.js'],
+      description: 'Decoupled, plug-and-play authentication engine with storage adapters, claims, policy authorization, and OAuth resolvers.',
+      longDesc: getReadmeContent('AUth module', 'Universal decoupled authentication engine featuring identity, session, token, claims, and policy engines with pluggable database storage adapters.'),
+      techStack: ['JavaScript', 'Node.js', 'Express.js', 'JWT', 'Drizzle ORM', 'SQLite'],
       coverImage: '/projects/authcore.png',
       liveUrl: '',
       githubUrl: 'https://github.com/Govind-Madhav/AuthCore',
       order: 5,
-      featured: false
+      featured: true
+    },
+    {
+      title: 'DBT Project Wallet & Ledger System',
+      slug: 'dbt-project-wallet',
+      description: 'Full-stack financial wallet application built with modular Auth and Wallet engines, double-entry ledger, and ACID transactions.',
+      longDesc: getReadmeContent('DBT project wallet', 'Full-stack financial wallet application built with modular Auth and Wallet engines, double-entry ledger, idempotency reservations, and ACID database transactions.'),
+      techStack: ['Node.js', 'Express', 'React', 'Vite', 'MySQL', 'Knex.js', 'ACID Transactions'],
+      coverImage: '/projects/authcore.png',
+      liveUrl: '',
+      githubUrl: 'https://github.com/Govind-Madhav/DBT-Project-Wallet',
+      order: 6,
+      featured: true
     }
   ]
 
@@ -158,13 +186,13 @@ async function main() {
     }
   }
 
-  // 4. Experience (Leadership / Competencies)
+  // 5. Experience
   const experiences = [
     {
       role: 'Event Management & Logistics Coordinator',
       company: 'IT Utsav 2.0',
-      startDate: new Date('2023-01-01'), // Approximated
-      endDate: new Date('2023-06-01'), // Approximated
+      startDate: new Date('2023-01-01'),
+      endDate: new Date('2023-06-01'),
       current: false,
       description: 'Coordinated logistics, scheduling, and participant flow for technical competitions. Assisted with venue setup and operational planning to ensure smooth event execution.',
       order: 1
@@ -172,9 +200,9 @@ async function main() {
     {
       role: 'Head Student Coordinator',
       company: 'IT Utsav 3.0',
-      startDate: new Date('2024-01-01'), // Approximated
+      startDate: new Date('2024-01-01'),
       current: false,
-      description: 'Led the student coordination team responsible for organizing the college technical festival. Managed event planning, participant engagement, and coordination across multiple competitions. Designed the official event brochure and contributed to digital promotion materials.',
+      description: 'Led the student coordination team responsible for organizing the college technical festival. Managed event planning, participant engagement, and coordination across multiple competitions.',
       order: 2
     }
   ]
