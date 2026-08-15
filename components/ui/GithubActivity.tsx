@@ -191,12 +191,7 @@ export default function GithubActivity({ socialGithub, statsCommits, socialGithu
 
           {/* ROW 2 */}
           <div className="stack-row sticky top-[120px] z-20 w-full bg-bg pt-4">
-            <div 
-              style={{ border: "1px solid var(--border, #262626)" }}
-              className="bg-[#0a0a0a] overflow-hidden shadow-2xl rounded-lg"
-            >
-              <Contributions />
-            </div>
+            <Contributions />
           </div>
 
           {/* ROW 3 */}

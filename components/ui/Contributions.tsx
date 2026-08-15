@@ -1,18 +1,6 @@
 "use client";
 
-/* ABOUT PAGE · Contributions — GitHub heatmap with a snake that eats it.
-   The last-year contribution grid (built at build time into
-   data/github-contributions.json) rendered as an SVG heatmap of green cells,
-   with a snake — in the page's live accent — that roams the grid and consumes
-   every lit cell. It starts at a RANDOM contribution and always heads for the
-   nearest remaining one (a greedy nearest-neighbour tour), so the eating order
-   feels organic rather than a left-to-right sweep. Movement is continuous: the
-   head glides along the route and the body trails it smoothly (the route IS the
-   body's spine, sampled at a constant lag per segment). Each bite is a quick
-   accent flash, then the cell drains to empty. Auto-plays once when scrolled
-   into view, then loops forever: the grid regrows and a fresh random sweep
-   begins. The loop is gated to when the section is on-screen (no off-screen
-   CPU). Under reduced motion the grid is shown static and the snake omitted. */
+/* ABOUT PAGE · Contributions — GitHub heatmap with a snake that eats it. */
 
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
@@ -21,27 +9,18 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 import githubContributions from "@/data/github-contributions.json";
 import styles from "./Contributions.module.css";
 
-// Cell geometry in SVG user units (the viewBox scales to fit the container).
-const CELL = 13;
+const CELL = 12;
 const GAP = 3;
 const STEP = CELL + GAP;
 const ROWS = 7;
 
-// Snake tuning.
-const TAIL = 8; // head + 7 trailing segments
-const SEG_GAP = 1; // route-index spacing between body segments
-// Constant pace: the snake always crosses one cell in this many seconds (1/8 s
-// → 8 cells per second), so the total run scales with the route and is NOT
-// capped to a fixed duration — it takes as long as it takes to eat everything.
+const TAIL = 8;
+const SEG_GAP = 1;
 const SECS_PER_CELL = 0.125;
 const headOpacity = (k: number) => Math.max(0.18, 1 - k * 0.1);
 
-// Loop rhythm: the grid sits empty this long after a sweep, then regrows and a
-// fresh sweep begins; LEAD_IN holds the regrown grid before the snake re-enters.
 const CYCLE_PAUSE = 1.1;
 const LEAD_IN = 0.7;
-
-const githubUrl = `https://github.com/${githubContributions.username}`;
 
 const LEVELS = [0, 1, 2, 3, 4] as const;
 
@@ -51,11 +30,7 @@ export default function Contributions() {
   const reduced = useReducedMotion();
   const { total, weeks } = githubContributions;
 
-  // Fixed locale so the thousands separator is identical on server and client
-  // (the runtime default locale differs between Node and the browser → hydration
-  // mismatch otherwise).
   const totalLabel = total.toLocaleString("en-US");
-
   const sectionRef = useRef<HTMLDivElement>(null);
 
   const cols = weeks.length;
@@ -72,7 +47,6 @@ export default function Contributions() {
       const cellByKey = new Map<string, SVGRectElement>();
       cells.forEach((c) => cellByKey.set(c.dataset.key as string, c));
 
-      // The lit contributions are the snake's food.
       const targets: Pt[] = [];
       const litKeys = new Set<string>();
       cells.forEach((c) => {
@@ -88,12 +62,9 @@ export default function Contributions() {
       const eaten = new Set<string>();
 
       const biteCell = (cell: SVGRectElement) => {
-        // Pure colour bite: a hard accent flash, then a CSS transition drains the
-        // cell to empty. (No scale pulse — GSAP scaling an SVG <rect> fights the
-        // CSS transform-box and makes the cell lurch from the SVG origin.)
         cell.dataset.eaten = "true";
-        cell.classList.add(styles.biting!); // instant accent flash …
-        gsap.delayedCall(0.12, () => cell.classList.remove(styles.biting!)); // … then drains
+        cell.classList.add(styles.biting!);
+        gsap.delayedCall(0.12, () => cell.classList.remove(styles.biting!));
       };
 
       const eatAt = (route: Pt[], i: number) => {
@@ -107,10 +78,6 @@ export default function Contributions() {
         }
       };
 
-      // Greedy nearest-neighbour tour: random start, then always walk to the
-      // closest remaining lit cell (orthogonal staircase steps, alternating
-      // axes so it reads diagonal/organic). Lit cells crossed en route are
-      // consumed too, so the whole grid is eaten. Returns the cell-by-cell spine.
       const buildRoute = (): Pt[] => {
         if (!targets.length) return [];
         const visited = new Set<string>();
@@ -143,16 +110,13 @@ export default function Contributions() {
             else row += Math.sign(dr);
             route.push({ col, row });
             const k = `${col}-${row}`;
-            if (litKeys.has(k)) visited.add(k); // eat-as-you-pass
+            if (litKeys.has(k)) visited.add(k);
           }
           cur = best;
         }
         return route;
       };
 
-      // Sample the route polyline at a continuous parameter and place the head +
-      // tail. The body shares the head's path, each segment lagging by SEG_GAP,
-      // so the snake bends smoothly through every turn.
       const positionSnake = (route: Pt[], t: number) => {
         for (let k = 0; k < TAIL; k += 1) {
           const seg = segs[k];
@@ -190,12 +154,10 @@ export default function Contributions() {
       let pending: gsap.core.Tween | null = null;
       let running = false;
 
-      // One sweep: regrow the grid, hold it, eat it, slither off — then (while
-      // still on-screen) schedule the next cycle, so it loops forever.
       const runCycle = () => {
         if (!targets.length) return;
         if (tl) tl.kill();
-        reset(); // remove data-eaten → cells transition back to green
+        reset();
         const route = buildRoute();
         const proxy = { p: 0 };
         let lastEaten = -1;
@@ -208,7 +170,7 @@ export default function Contributions() {
           p: route.length - 1,
           duration: route.length * SECS_PER_CELL,
           ease: "none",
-          delay: LEAD_IN, // hold the regrown grid before the snake re-enters
+          delay: LEAD_IN,
           onUpdate: () => {
             const t = proxy.p;
             const fi = Math.min(Math.floor(t), route.length - 1);
@@ -217,7 +179,6 @@ export default function Contributions() {
             positionSnake(route, t);
           },
         });
-        // Slither the tail off once the grid is consumed.
         tl.to(segs, { autoAlpha: 0, duration: 0.6, stagger: 0.05 }, ">-0.1");
       };
 
@@ -230,7 +191,6 @@ export default function Contributions() {
         }
       };
 
-      // Run the loop only while the section is on-screen.
       const trigger = ScrollTrigger.create({
         trigger: section,
         start: "top 85%",
@@ -247,7 +207,6 @@ export default function Contributions() {
         },
       });
 
-      // Kick off immediately if the section is already in view on load.
       if (trigger.isActive && !running) {
         running = true;
         runCycle();
@@ -263,74 +222,86 @@ export default function Contributions() {
   );
 
   return (
-    <div ref={sectionRef} className="w-full relative">
-      <div className={styles.inner}>
-        <div className={styles.gridWrap}>
-          <svg
-            className={styles.grid}
-            data-grid
-            viewBox={`0 0 ${width} ${height}`}
-            width={width}
-            height={height}
-            role="img"
-            aria-label={`${totalLabel} GitHub contributions in the last year`}
-            preserveAspectRatio="xMidYMid meet"
-          >
-            {weeks.map((week, col) =>
-              week.map((cell, row) =>
-                cell ? (
-                  <rect
-                    key={`${col}-${row}`}
-                    className={styles.cell}
-                    data-cell
-                    data-key={`${col}-${row}`}
-                    data-level={cell.level}
-                    x={col * STEP}
-                    y={row * STEP}
-                    width={CELL}
-                    height={CELL}
-                    rx={3}
-                    ry={3}
-                  >
-                    <title>{`${cell.count} contribution${cell.count === 1 ? "" : "s"} on ${cell.date}`}</title>
-                  </rect>
-                ) : null,
-              ),
-            )}
-
-            {!reduced && (
-              <g className={styles.snake} data-snake aria-hidden="true">
-                {Array.from({ length: TAIL }, (_, k) => (
-                  <rect
-                    key={k}
-                    className={styles.seg}
-                    data-seg
-                    x={0}
-                    y={0}
-                    width={CELL}
-                    height={CELL}
-                    rx={4}
-                    ry={4}
-                  />
-                ))}
-              </g>
-            )}
-          </svg>
+    <div ref={sectionRef} className="w-full p-6 font-sans bg-[#0a0a0a] border border-[#262626] rounded-xl flex flex-col justify-between space-y-4 hover:border-amber/40 transition-colors shadow-xl">
+      {/* Header Bar */}
+      <div className="flex items-center justify-between border-b border-[#262626] pb-3">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-amber animate-pulse"></span>
+          <span className="text-xs font-bold text-amber tracking-wider uppercase">GitHub Contribution Heatmap</span>
         </div>
+        <span className="text-[10px] font-mono text-zinc-400 bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded-md">
+          {totalLabel} COMMITS IN LAST YEAR
+        </span>
+      </div>
 
-        <div className={styles.footer}>
-          <div className={styles.legend} aria-hidden="true">
-            <span className={styles.legendLabel}>Less</span>
+      {/* SVG Grid Container */}
+      <div className="w-full overflow-x-auto py-2 flex justify-center scrollbar-thin scrollbar-thumb-zinc-800">
+        <svg
+          className="block overflow-visible"
+          data-grid
+          viewBox={`0 0 ${width} ${height}`}
+          style={{ width: "100%", maxWidth: `${width}px`, height: "auto" }}
+          role="img"
+          aria-label={`${totalLabel} GitHub contributions in the last year`}
+          preserveAspectRatio="xMidYMid meet"
+        >
+          {weeks.map((week, col) =>
+            week.map((cell, row) =>
+              cell ? (
+                <rect
+                  key={`${col}-${row}`}
+                  className={styles.cell}
+                  data-cell
+                  data-key={`${col}-${row}`}
+                  data-level={cell.level}
+                  x={col * STEP}
+                  y={row * STEP}
+                  width={CELL}
+                  height={CELL}
+                  rx={2.5}
+                  ry={2.5}
+                >
+                  <title>{`${cell.count} contribution${cell.count === 1 ? "" : "s"} on ${cell.date}`}</title>
+                </rect>
+              ) : null,
+            ),
+          )}
+
+          {!reduced && (
+            <g className={styles.snake} data-snake aria-hidden="true">
+              {Array.from({ length: TAIL }, (_, k) => (
+                <rect
+                  key={k}
+                  className={styles.seg}
+                  data-seg
+                  x={0}
+                  y={0}
+                  width={CELL}
+                  height={CELL}
+                  rx={3}
+                  ry={3}
+                />
+              ))}
+            </g>
+          )}
+        </svg>
+      </div>
+
+      {/* Footer Legend */}
+      <div className="flex items-center justify-between border-t border-[#262626] pt-3 text-xs font-mono">
+        <div className="flex items-center gap-2 text-zinc-500 text-[11px]">
+          <span>LESS</span>
+          <div className="flex items-center gap-1.5">
             {LEVELS.map((l) => (
               <span key={l} className={styles.legendCell} data-level={l} />
             ))}
-            <span className={styles.legendLabel}>More</span>
           </div>
-
-          <div className={styles.controls}>
-            <span className="font-syne text-[11px] uppercase tracking-widest text-text-muted">{totalLabel} in the last year</span>
-          </div>
+          <span>MORE</span>
         </div>
+
+        <span className="text-[11px] text-zinc-500 uppercase tracking-widest font-syne">
+          LIVE SNAKE ANIMATION
+        </span>
       </div>
     </div>
   );
