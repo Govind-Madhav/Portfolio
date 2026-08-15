@@ -78,11 +78,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+const VALID_PROJECT_SCREENSHOTS: Record<string, string> = {
+  "titan-arena": "/projects/titan-arena.png",
+  "intrusion-detection-system": "/projects/intrusion-detection-system.png",
+  "pdf-editor": "/projects/pdf-editor.png",
+  "dbt-project-wallet": "/projects/dbt-project-wallet.png",
+};
+
 export default async function ProjectDetailPage({ params }: Props) {
   const { slug } = await params;
   const project = await prisma.project.findUnique({ where: { slug } });
   if (!project) notFound();
 
+  const coverImage = project.coverImage || VALID_PROJECT_SCREENSHOTS[project.slug] || null;
   const fullReadme = getProjectReadme(project.slug, project.longDesc);
 
   const gitShortCode = project.githubUrl
@@ -128,9 +136,9 @@ export default async function ProjectDetailPage({ params }: Props) {
       />
       {/* Hero Section */}
       <section className="relative w-full h-[55vh] min-h-[380px] overflow-hidden bg-[#0d0d0d] border-b border-zinc-800">
-        {project.coverImage ? (
+        {coverImage ? (
           <Image
-            src={project.coverImage}
+            src={coverImage}
             alt={project.title}
             fill
             className="object-cover object-top opacity-80"

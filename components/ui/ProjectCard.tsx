@@ -20,15 +20,24 @@ export interface ProjectCardData {
   githubUrl: string | null;
 }
 
+const VALID_PROJECT_SCREENSHOTS: Record<string, string> = {
+  "titan-arena": "/projects/titan-arena.png",
+  "intrusion-detection-system": "/projects/intrusion-detection-system.png",
+  "pdf-editor": "/projects/pdf-editor.png",
+  "dbt-project-wallet": "/projects/dbt-project-wallet.png",
+};
+
 export default function ProjectCard({ project }: { project: ProjectCardData }) {
+  const coverImage = project.coverImage || VALID_PROJECT_SCREENSHOTS[project.slug] || null;
+
   return (
     <div className="bg-bg-surface border border-border overflow-hidden rounded-none transition-all duration-200 hover:border-amber hover:-translate-y-1 flex flex-col justify-between h-full">
       <Link href={`/projects/${project.slug}`} className="block">
         {/* Cover Image Area */}
         <div className="relative h-[220px] w-full overflow-hidden bg-bg-elevated">
-          {project.coverImage ? (
+          {coverImage ? (
             <Image
-              src={project.coverImage}
+              src={coverImage}
               alt={project.title}
               fill
               className="object-cover object-top hover:scale-105 transition-transform duration-500"
