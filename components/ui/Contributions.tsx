@@ -172,8 +172,12 @@ export default function Contributions() {
           }
           const i = Math.floor(tk);
           const f = tk - i;
-          const a = route[i]!;
-          const b = route[Math.min(i + 1, route.length - 1)]!;
+          const a = route[i];
+          const b = route[Math.min(i + 1, route.length - 1)];
+          if (!a || !b) {
+            gsap.set(seg, { autoAlpha: 0 });
+            continue;
+          }
           gsap.set(seg, {
             x: LEFT_OFFSET + (a.col + (b.col - a.col) * f) * STEP,
             y: TOP_OFFSET + (a.row + (b.row - a.row) * f) * STEP,
@@ -203,6 +207,7 @@ export default function Contributions() {
         if (tl) tl.kill();
         reset();
         const route = buildRoute();
+        if (!route.length) return;
         const proxy = { p: 0 };
         let lastEaten = -1;
         tl = gsap.timeline({
@@ -262,7 +267,7 @@ export default function Contributions() {
         if (pending) pending.kill();
       };
     },
-    { scope: sectionRef, dependencies: [reduced] },
+    { scope: sectionRef, dependencies: [reduced, weeks] },
   );
 
   return (
