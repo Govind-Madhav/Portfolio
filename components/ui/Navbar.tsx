@@ -282,7 +282,7 @@ export default function Navbar({
             className="relative z-10 transition-transform hover:scale-105 active:scale-95 flex items-center"
           >
             <Image
-              src="/logo.svg"
+              src="/logo.png"
               alt="Logo"
               width={32}
               height={32}

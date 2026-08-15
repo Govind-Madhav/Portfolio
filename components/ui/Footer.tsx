@@ -112,7 +112,7 @@ export default async function Footer() {
             style={{ marginBottom: "0.75rem" }}
           >
             <Image
-              src="/logo.svg"
+              src="/logo.png"
               alt="Govind Madhav Logo"
               width={40}
               height={40}
