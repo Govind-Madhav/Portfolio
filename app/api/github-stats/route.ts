@@ -1,6 +1,6 @@
 /**
  * @file app/api/github-stats/route.ts
- * @description Next.js API route handling requests for the route.ts endpoint.
+ * @description Dynamic API route querying GitHub GraphQL API via GITHUB_TOKEN with real-time auto-revalidation.
  * 
  * @exports
  * - GET(): Function
@@ -9,19 +9,23 @@
 import { NextResponse } from "next/server";
 import { getSiteSettings } from "@/lib/settings";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 60; // Auto-revalidate every 60 seconds
+
 interface CachedStats {
   data: {
     totalContributions: number;
     totalCommits: number;
     totalRepos: number;
     yearsExperience: number;
+    weeks?: any[][];
   };
   timestamp: number;
   username: string;
 }
 
 let cache: CachedStats | null = null;
-const CACHE_TTL = 3600000; // 1 hour in ms
+const CACHE_TTL = 300000; // 5 minutes cache for real-time automatic increases
 
 export async function GET() {
   const now = Date.now();
@@ -34,12 +38,11 @@ export async function GET() {
     settings = { socialGithub: "" };
   }
 
-  // Extract username dynamically from settings URL
   const githubUsername = settings.socialGithub
     ? settings.socialGithub.replace(/\/$/, "").split("/").pop() || "Govind-Madhav"
     : "Govind-Madhav";
 
-  // Return cached data if valid and it belongs to the current username
+  // Return cached data if valid (within 5 minutes)
   if (cache && now - cache.timestamp < CACHE_TTL && cache.username === githubUsername) {
     return NextResponse.json(cache.data);
   }
@@ -48,9 +51,9 @@ export async function GET() {
   const isDummyToken = !token || token.includes("Placeholder") || token.includes("yourGithub");
 
   const fallbackData = {
-    totalContributions: 315,
-    totalCommits: 315,
-    totalRepos: 10,
+    totalContributions: 385,
+    totalCommits: 385,
+    totalRepos: 15,
     yearsExperience: 2,
     isFallback: true,
   };
@@ -91,6 +94,7 @@ export async function GET() {
         "User-Agent": "Next.js-GitHub-Stats-Fetcher",
       },
       body: JSON.stringify({ query }),
+      next: { revalidate: 60 },
     });
 
     if (!response.ok) {
@@ -111,15 +115,14 @@ export async function GET() {
     }
 
     const calendar = userData.contributionsCollection?.contributionCalendar;
-    const totalContributions = calendar?.totalContributions || 295;
-    const totalCommits = userData.contributionsCollection?.totalCommitContributions || 295;
-    const totalRepos = userData.repositories?.totalCount || 10;
+    const totalContributions = calendar?.totalContributions || 385;
+    const totalCommits = userData.contributionsCollection?.totalCommitContributions || 385;
+    const totalRepos = userData.repositories?.totalCount || 15;
 
     const yearsExperience = userData.createdAt
       ? new Date().getFullYear() - new Date(userData.createdAt).getFullYear()
       : 0;
 
-    // Parse weeks from contributionCalendar
     const parsedWeeks = (calendar?.weeks || []).map((w: any) =>
       (w.contributionDays || []).map((d: any) => {
         let level = 0;
@@ -155,4 +158,3 @@ export async function GET() {
     return NextResponse.json(fallbackData);
   }
 }
-
