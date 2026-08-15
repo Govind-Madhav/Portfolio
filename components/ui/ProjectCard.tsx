@@ -24,6 +24,8 @@ const VALID_PROJECT_SCREENSHOTS: Record<string, string> = {
   "titan-arena": "/projects/titan-arena.png",
   "intrusion-detection-system": "/projects/intrusion-detection-system.png",
   "pdf-editor": "/projects/pdf-editor.png",
+  "lung-cancer-detection": "/projects/lung-cancer-detection.png",
+  "authcore": "/projects/authcore.png",
   "dbt-project-wallet": "/projects/dbt-project-wallet.png",
 };
 
