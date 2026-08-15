@@ -18,12 +18,31 @@ interface GithubActivityProps {
   socialGithubLink?: string;
 }
 
+interface LanguageStat {
+  name: string;
+  percent: number;
+  color: string;
+}
+
+interface LiveStatsState {
+  totalStars: number;
+  totalPRs: number;
+  totalRepos: number;
+  languages: LanguageStat[];
+}
+
 function GithubStatsCard({
   username,
   totalCommits,
+  totalStars,
+  totalPRs,
+  totalRepos,
 }: {
   username: string;
   totalCommits: number;
+  totalStars: number;
+  totalPRs: number;
+  totalRepos: number;
 }) {
   return (
     <div className="w-full p-6 font-sans bg-[#0a0a0a] border border-[#262626] rounded-xl flex flex-col justify-between h-full space-y-4 hover:border-amber/40 transition-colors shadow-lg">
@@ -42,7 +61,7 @@ function GithubStatsCard({
       <div className="grid grid-cols-2 gap-3 text-xs font-mono">
         <div className="bg-[#121212] p-3 rounded-lg border border-[#1f1f1f]">
           <span className="text-zinc-500 text-[10px] block uppercase tracking-wider mb-1">Total Stars</span>
-          <span className="text-white font-bold text-base">12+</span>
+          <span className="text-white font-bold text-base">{totalStars}</span>
         </div>
         <div className="bg-[#121212] p-3 rounded-lg border border-[#1f1f1f]">
           <span className="text-zinc-500 text-[10px] block uppercase tracking-wider mb-1">Total Commits</span>
@@ -50,19 +69,19 @@ function GithubStatsCard({
         </div>
         <div className="bg-[#121212] p-3 rounded-lg border border-[#1f1f1f]">
           <span className="text-zinc-500 text-[10px] block uppercase tracking-wider mb-1">Total PRs</span>
-          <span className="text-white font-bold text-base">24</span>
+          <span className="text-white font-bold text-base">{totalPRs}</span>
         </div>
         <div className="bg-[#121212] p-3 rounded-lg border border-[#1f1f1f]">
           <span className="text-zinc-500 text-[10px] block uppercase tracking-wider mb-1">Contributed to</span>
-          <span className="text-amber font-bold text-base">15 repos</span>
+          <span className="text-amber font-bold text-base">{totalRepos} repos</span>
         </div>
       </div>
     </div>
   );
 }
 
-function TopLanguagesCard() {
-  const languages = [
+function TopLanguagesCard({ languages }: { languages: LanguageStat[] }) {
+  const displayLanguages = languages.length > 0 ? languages : [
     { name: "TypeScript", percent: 45, color: "#F59E0B" },
     { name: "JavaScript", percent: 30, color: "#10B981" },
     { name: "Java / Spring", percent: 15, color: "#3B82F6" },
@@ -76,12 +95,12 @@ function TopLanguagesCard() {
           <span className="w-2 h-2 rounded-full bg-amber"></span>
           Most Used Languages
         </span>
-        <span className="text-[10px] font-mono text-zinc-500">2026 Stack</span>
+        <span className="text-[10px] font-mono text-zinc-500">Live Stack</span>
       </div>
       
       {/* Progress Bar Header */}
       <div className="w-full h-2.5 rounded-full bg-[#171717] overflow-hidden flex shadow-inner">
-        {languages.map((lang) => (
+        {displayLanguages.map((lang) => (
           <div
             key={lang.name}
             style={{ width: `${lang.percent}%`, backgroundColor: lang.color }}
@@ -92,11 +111,11 @@ function TopLanguagesCard() {
       </div>
 
       <div className="grid grid-cols-2 gap-2 text-xs font-mono pt-1">
-        {languages.map((lang) => (
+        {displayLanguages.map((lang) => (
           <div key={lang.name} className="flex items-center justify-between bg-[#121212] px-3 py-2 rounded-lg border border-[#1f1f1f]">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: lang.color }} />
-              <span className="text-zinc-300 text-[11px]">{lang.name}</span>
+              <span className="text-zinc-300 text-[11px] truncate max-w-[90px]">{lang.name}</span>
             </div>
             <span className="font-bold text-[11px]" style={{ color: lang.color }}>{lang.percent}%</span>
           </div>
@@ -144,6 +163,13 @@ export default function GithubActivity({ socialGithub, statsCommits, socialGithu
     calculateGithubStreak(githubContributions.weeks, githubContributions.total)
   );
 
+  const [liveStats, setLiveStats] = useState<LiveStatsState>({
+    totalStars: 1,
+    totalPRs: 6,
+    totalRepos: 11,
+    languages: [],
+  });
+
   const githubUsername = socialGithub
     ? socialGithub.replace(/\/$/, "").split("/").pop() || "Govind-Madhav"
     : "Govind-Madhav";
@@ -158,9 +184,15 @@ export default function GithubActivity({ socialGithub, statsCommits, socialGithu
           const stats = calculateGithubStreak(data.weeks, data.totalContributions || githubContributions.total);
           setStreakStats(stats);
         }
+        setLiveStats({
+          totalStars: data.totalStars ?? 1,
+          totalPRs: data.totalPRs ?? 6,
+          totalRepos: data.totalRepos ?? 11,
+          languages: data.languages || [],
+        });
       })
       .catch(() => {
-        // Fail silently, fallback to initial state
+        // Fail silently
       });
   }, []);
 
@@ -207,8 +239,14 @@ export default function GithubActivity({ socialGithub, statsCommits, socialGithu
         <div ref={containerRef} className="flex flex-col relative pb-32 gap-12">
           {/* ROW 1 */}
           <div className="stack-row sticky top-[100px] z-10 w-full grid grid-cols-1 md:grid-cols-2 gap-4 bg-bg pt-4">
-            <GithubStatsCard username={githubUsername} totalCommits={streakStats.totalCommits} />
-            <TopLanguagesCard />
+            <GithubStatsCard
+              username={githubUsername}
+              totalCommits={streakStats.totalCommits}
+              totalStars={liveStats.totalStars}
+              totalPRs={liveStats.totalPRs}
+              totalRepos={liveStats.totalRepos}
+            />
+            <TopLanguagesCard languages={liveStats.languages} />
           </div>
 
           {/* ROW 2 */}
