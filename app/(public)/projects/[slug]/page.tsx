@@ -22,6 +22,8 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+import { getProjectReadme } from "@/lib/project-readmes";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const [project, settings] = await Promise.all([
@@ -37,7 +39,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${project.title} — Open Source Project`;
   const description = project.description;
 
-  // Optimize OG image size and dimensions using Next.js Image Optimizer
   const ogImageUrl = project.coverImage
     ? `${siteUrl}/_next/image?url=${encodeURIComponent(project.coverImage)}&w=1200&q=75`
     : `${siteUrl}/og-image.png`;
@@ -80,6 +81,8 @@ export default async function ProjectDetailPage({ params }: Props) {
   const project = await prisma.project.findUnique({ where: { slug } });
   if (!project) notFound();
 
+  const fullReadme = getProjectReadme(project.slug, project.longDesc);
+
   const gitShortCode = project.githubUrl
     ? await getOrCreateShortLink(`${project.githubUrl}?utm_source=project_detail`, "link", undefined, project.id)
     : null;
@@ -91,7 +94,6 @@ export default async function ProjectDetailPage({ params }: Props) {
   const trackedGithubUrl = gitShortCode ? `/s/${gitShortCode}` : project.githubUrl;
   const trackedLiveUrl = liveShortCode ? `/s/${liveShortCode}` : project.liveUrl;
 
-  // Fetch all projects to determine previous and next project links
   const allProjects = await prisma.project.findMany({
     select: { slug: true, title: true },
     orderBy: [{ order: "asc" }, { createdAt: "desc" }],
@@ -159,10 +161,10 @@ export default async function ProjectDetailPage({ params }: Props) {
       </section>
 
       {/* Content Section */}
-      <article className="w-full max-w-[860px] mx-auto px-[max(2rem,5vw)] py-12 flex-grow">
+      <article className="w-full max-w-[920px] mx-auto px-[max(2rem,5vw)] py-12 flex-grow">
         {/* Top Meta Row */}
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6 mb-8">
-          <p className="font-inter font-normal text-[16px] text-text-muted max-w-[560px] text-left leading-relaxed">
+          <p className="font-inter font-normal text-[16px] text-zinc-300 max-w-[580px] text-left leading-relaxed">
             {project.description}
           </p>
           {(project.liveUrl || project.githubUrl) && (
@@ -172,7 +174,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                   href={trackedLiveUrl || undefined}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center font-inter font-semibold text-[14px] border border-amber bg-amber text-black hover:bg-transparent hover:text-white px-6 py-3 transition-colors duration-200 uppercase whitespace-nowrap min-h-[44px] cursor-pointer"
+                  className="inline-flex items-center justify-center font-inter font-semibold text-[14px] border border-amber bg-amber text-black hover:bg-transparent hover:text-white px-6 py-3 transition-colors duration-200 uppercase whitespace-nowrap min-h-[44px] cursor-pointer shadow-lg shadow-amber/20"
                 >
                   Live Demo ↗
                 </a>
@@ -193,14 +195,14 @@ export default async function ProjectDetailPage({ params }: Props) {
 
         {/* Tech Stack */}
         <div className="mt-8">
-          <span className="font-inter font-semibold text-[11px] tracking-[0.15em] text-text-muted mb-3 block text-left uppercase">
-            TECH STACK
+          <span className="font-inter font-semibold text-[11px] tracking-[0.15em] text-zinc-400 mb-3 block text-left uppercase">
+            TECH STACK & INFRASTRUCTURE
           </span>
           <div className="flex flex-wrap gap-2 justify-start">
             {project.techStack.map((tech) => (
               <span
                 key={tech}
-                className="font-inter font-medium text-[11px] text-green border border-green-dim px-[10px] py-[3px] tracking-[0.08em] whitespace-nowrap"
+                className="font-mono font-medium text-[12px] text-emerald-400 bg-zinc-900/80 border border-emerald-500/30 px-3 py-1.5 rounded-lg tracking-wider whitespace-nowrap"
               >
                 {tech}
               </span>
@@ -209,51 +211,88 @@ export default async function ProjectDetailPage({ params }: Props) {
         </div>
 
         {/* Divider */}
-        <div className="w-full h-[1px] bg-border my-8" />
+        <div className="w-full h-[1px] bg-zinc-800 my-10" />
 
         {/* Long Description / Content */}
-        {project.longDesc && (
-          <div className="font-inter font-normal text-[15px] leading-[1.8] text-text-primary text-left">
+        {fullReadme && (
+          <div className="font-inter font-normal text-[15px] leading-[1.8] text-zinc-300 text-left space-y-6">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={{
                 h1: ({ children }) => (
-                  <h2 className="font-syne font-extrabold text-2xl text-amber mt-10 mb-4 uppercase">
+                  <h2 className="font-syne font-extrabold text-2xl sm:text-3xl text-amber mt-12 mb-6 uppercase tracking-tight border-b border-zinc-800 pb-3">
                     {children}
                   </h2>
                 ),
                 h2: ({ children }) => (
-                  <h2 className="font-syne font-bold text-xl text-amber mt-8 mb-3 uppercase">
+                  <h2 className="font-syne font-bold text-xl sm:text-2xl text-amber mt-10 mb-4 uppercase tracking-tight">
                     {children}
                   </h2>
                 ),
                 h3: ({ children }) => (
-                  <h3 className="font-syne font-bold text-lg text-amber mt-6 mb-2 uppercase">
+                  <h3 className="font-syne font-bold text-lg text-white mt-8 mb-3 uppercase tracking-wide">
                     {children}
                   </h3>
                 ),
                 p: ({ children }) => (
-                  <p className="mb-4">
+                  <p className="mb-5 leading-[1.85] text-zinc-300">
                     {children}
                   </p>
                 ),
+                blockquote: ({ children }) => (
+                  <blockquote className="p-4 rounded-xl border-l-4 border-amber bg-amber-500/5 my-6 text-zinc-200 italic font-inter">
+                    {children}
+                  </blockquote>
+                ),
+                table: ({ children }) => (
+                  <div className="overflow-x-auto my-8 border border-zinc-800 rounded-xl bg-zinc-900/40">
+                    <table className="w-full text-left font-inter text-xs border-collapse">
+                      {children}
+                    </table>
+                  </div>
+                ),
+                thead: ({ children }) => (
+                  <thead className="bg-zinc-900 border-b border-zinc-800 text-amber font-mono text-xs uppercase tracking-wider">
+                    {children}
+                  </thead>
+                ),
+                tbody: ({ children }) => (
+                  <tbody className="divide-y divide-zinc-800/60 text-zinc-300">
+                    {children}
+                  </tbody>
+                ),
+                tr: ({ children }) => (
+                  <tr className="hover:bg-zinc-800/30 transition-colors">
+                    {children}
+                  </tr>
+                ),
+                th: ({ children }) => (
+                  <th className="p-3.5 font-bold uppercase tracking-wider border-b border-zinc-800">
+                    {children}
+                  </th>
+                ),
+                td: ({ children }) => (
+                  <td className="p-3.5 font-mono text-xs">
+                    {children}
+                  </td>
+                ),
                 ul: ({ children }) => (
-                  <ul className="list-disc pl-5 space-y-2 my-4">
+                  <ul className="list-disc pl-6 space-y-2.5 my-5 text-zinc-300 font-inter">
                     {children}
                   </ul>
                 ),
                 ol: ({ children }) => (
-                  <ol className="list-decimal pl-5 space-y-2 my-4">
+                  <ol className="list-decimal pl-6 space-y-2.5 my-5 text-zinc-300 font-inter">
                     {children}
                   </ol>
                 ),
                 li: ({ children }) => (
-                  <li className="font-inter text-[15px] text-text-primary leading-[1.7]">
+                  <li className="font-inter text-[15px] leading-[1.75]">
                     {children}
                   </li>
                 ),
                 strong: ({ children }) => (
-                  <strong className="font-bold text-white">
+                  <strong className="font-semibold text-white">
                     {children}
                   </strong>
                 ),
@@ -261,20 +300,28 @@ export default async function ProjectDetailPage({ params }: Props) {
                   const isInline = !className;
                   if (isInline) {
                     return (
-                      <code className="bg-[#1a1a1a] text-[#16A34A] border border-[#262626] px-1.5 py-0.5 font-mono text-xs rounded-none">
+                      <code className="bg-zinc-900 text-emerald-400 border border-zinc-800 px-2 py-0.5 font-mono text-xs rounded-md">
                         {children}
                       </code>
                     );
                   }
+                  const isMermaid = className?.includes("mermaid");
                   return (
-                    <pre className="bg-[#22241d] border border-[#262626]/40 p-4 overflow-x-auto my-4 rounded-none font-mono text-xs text-zinc-300">
-                      <code>{children}</code>
-                    </pre>
+                    <div className="my-6">
+                      {isMermaid && (
+                        <div className="font-mono text-[11px] text-amber uppercase tracking-wider font-bold mb-2">
+                          📐 System Architecture Diagram
+                        </div>
+                      )}
+                      <pre className="bg-[#0b0c10] border border-zinc-800 p-5 overflow-x-auto rounded-xl font-mono text-xs text-zinc-300 shadow-2xl">
+                        <code className={className}>{children}</code>
+                      </pre>
+                    </div>
                   );
                 },
               }}
             >
-              {project.longDesc}
+              {fullReadme}
             </ReactMarkdown>
           </div>
         )}
