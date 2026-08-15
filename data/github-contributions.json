@@ -1,6 +1,6 @@
 {
   "username": "Govind-Madhav",
-  "total": 295,
+  "total": 385,
   "generatedAt": "2026-08-15",
   "weeks": [
     [
@@ -655,13 +655,13 @@
       },
       {
         "date": "2025-12-11",
-        "count": 2,
+        "count": 1,
         "level": 1
       },
       {
         "date": "2025-12-12",
-        "count": 7,
-        "level": 2
+        "count": 8,
+        "level": 3
       },
       {
         "date": "2025-12-13",
@@ -703,7 +703,7 @@
       {
         "date": "2025-12-20",
         "count": 7,
-        "level": 2
+        "level": 3
       }
     ],
     [
@@ -725,7 +725,7 @@
       {
         "date": "2025-12-24",
         "count": 11,
-        "level": 3
+        "level": 4
       },
       {
         "date": "2025-12-25",
@@ -752,7 +752,7 @@
       {
         "date": "2025-12-29",
         "count": 9,
-        "level": 2
+        "level": 3
       },
       {
         "date": "2025-12-30",
@@ -794,12 +794,12 @@
       {
         "date": "2026-01-06",
         "count": 4,
-        "level": 1
+        "level": 2
       },
       {
         "date": "2026-01-07",
         "count": 4,
-        "level": 1
+        "level": 2
       },
       {
         "date": "2026-01-08",
@@ -1072,7 +1072,7 @@
       },
       {
         "date": "2026-02-28",
-        "count": 19,
+        "count": 28,
         "level": 4
       }
     ],
@@ -1104,8 +1104,8 @@
       },
       {
         "date": "2026-03-06",
-        "count": 0,
-        "level": 0
+        "count": 3,
+        "level": 1
       },
       {
         "date": "2026-03-07",
@@ -1121,8 +1121,8 @@
       },
       {
         "date": "2026-03-09",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-03-10",
@@ -1227,8 +1227,8 @@
     [
       {
         "date": "2026-03-29",
-        "count": 2,
-        "level": 1
+        "count": 4,
+        "level": 2
       },
       {
         "date": "2026-03-30",
@@ -1237,8 +1237,8 @@
       },
       {
         "date": "2026-03-31",
-        "count": 3,
-        "level": 1
+        "count": 4,
+        "level": 2
       },
       {
         "date": "2026-04-01",
@@ -1760,8 +1760,8 @@
       },
       {
         "date": "2026-07-08",
-        "count": 0,
-        "level": 0
+        "count": 2,
+        "level": 1
       },
       {
         "date": "2026-07-09",
@@ -1807,161 +1807,161 @@
       },
       {
         "date": "2026-07-17",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-07-18",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       }
     ],
     [
       {
         "date": "2026-07-19",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-07-20",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-07-21",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-07-22",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-07-23",
-        "count": 2,
+        "count": 3,
         "level": 1
       },
       {
         "date": "2026-07-24",
-        "count": 0,
-        "level": 0
+        "count": 3,
+        "level": 1
       },
       {
         "date": "2026-07-25",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       }
     ],
     [
       {
         "date": "2026-07-26",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-07-27",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-07-28",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-07-29",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-07-30",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-07-31",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-08-01",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       }
     ],
     [
       {
         "date": "2026-08-02",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-08-03",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-08-04",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-08-05",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-08-06",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-08-07",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-08-08",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       }
     ],
     [
       {
         "date": "2026-08-09",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2026-08-10",
         "count": 1,
         "level": 1
       },
       {
+        "date": "2026-08-10",
+        "count": 2,
+        "level": 1
+      },
+      {
         "date": "2026-08-11",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-08-12",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-08-13",
-        "count": 0,
-        "level": 0
+        "count": 4,
+        "level": 2
       },
       {
         "date": "2026-08-14",
-        "count": 0,
-        "level": 0
+        "count": 22,
+        "level": 4
       },
       {
         "date": "2026-08-15",
-        "count": 0,
-        "level": 0
+        "count": 17,
+        "level": 4
       }
     ]
   ]
