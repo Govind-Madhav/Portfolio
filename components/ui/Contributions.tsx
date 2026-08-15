@@ -1,15 +1,17 @@
 "use client";
 
-/* ABOUT PAGE · Contributions — GitHub heatmap with a snake that eats it. */
+/* ABOUT PAGE · Contributions — Official GitHub Heatmap layout + snake animation. */
 
-import { useRef } from "react";
+import { useRef, useMemo } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import githubContributions from "@/data/github-contributions.json";
 import styles from "./Contributions.module.css";
 
-const CELL = 12;
+const LEFT_OFFSET = 36;
+const TOP_OFFSET = 22;
+const CELL = 11;
 const GAP = 3;
 const STEP = CELL + GAP;
 const ROWS = 7;
@@ -34,8 +36,32 @@ export default function Contributions() {
   const sectionRef = useRef<HTMLDivElement>(null);
 
   const cols = weeks.length;
-  const width = cols * STEP - GAP;
-  const height = ROWS * STEP - GAP;
+  const width = LEFT_OFFSET + cols * STEP - GAP;
+  const height = TOP_OFFSET + ROWS * STEP - GAP;
+
+  // Compute Month Labels (Aug, Sep, Oct, Nov, Dec, Jan, Feb, Mar, Apr, May, Jun, Jul, Aug)
+  const monthLabels = useMemo(() => {
+    const labels: { month: string; col: number }[] = [];
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    let lastMonth = -1;
+
+    weeks.forEach((week, col) => {
+      const firstDay = week.find((cell) => cell && cell.date);
+      if (firstDay) {
+        const d = new Date(firstDay.date);
+        const m = d.getMonth();
+        if (m !== lastMonth) {
+          // Prevent placing month labels too close to each other
+          const prevLabel = labels[labels.length - 1];
+          if (!prevLabel || col - prevLabel.col >= 3) {
+            labels.push({ month: monthNames[m]!, col });
+            lastMonth = m;
+          }
+        }
+      }
+    });
+    return labels;
+  }, [weeks]);
 
   useGSAP(
     () => {
@@ -131,8 +157,8 @@ export default function Contributions() {
           const a = route[i]!;
           const b = route[Math.min(i + 1, route.length - 1)]!;
           gsap.set(seg, {
-            x: (a.col + (b.col - a.col) * f) * STEP,
-            y: (a.row + (b.row - a.row) * f) * STEP,
+            x: LEFT_OFFSET + (a.col + (b.col - a.col) * f) * STEP,
+            y: TOP_OFFSET + (a.row + (b.row - a.row) * f) * STEP,
             autoAlpha: headOpacity(k),
             force3D: true,
           });
@@ -224,31 +250,42 @@ export default function Contributions() {
   return (
     <div
       ref={sectionRef}
-      className={`${styles.inner} w-full p-6 font-sans bg-[#0a0a0a] border border-[#262626] rounded-xl flex flex-col justify-between space-y-4 hover:border-amber/40 transition-colors shadow-xl`}
+      className={`${styles.inner} w-full p-5 sm:p-6 font-sans bg-[#0d1117] border border-[#30363d] rounded-xl flex flex-col justify-between space-y-4 hover:border-emerald-500/40 transition-colors shadow-2xl`}
     >
-      {/* Header Bar */}
-      <div className="flex items-center justify-between border-b border-[#262626] pb-3">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-amber animate-pulse"></span>
-          <span className="text-xs font-bold text-amber tracking-wider uppercase">
-            GitHub Contribution Heatmap
-          </span>
-        </div>
-        <span className="text-[10px] font-mono text-zinc-400 bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded-md">
-          {totalLabel} COMMITS IN LAST YEAR
-        </span>
-      </div>
-
-      {/* SVG Grid Container - Scaled to fill 100% of card width */}
-      <div className="w-full overflow-x-auto py-2 flex items-center justify-center scrollbar-thin scrollbar-thumb-zinc-800">
+      {/* SVG Grid Container */}
+      <div className="w-full overflow-x-auto py-1 flex items-center justify-center scrollbar-thin scrollbar-thumb-zinc-800">
         <svg
-          className={`${styles.grid} block w-full h-auto overflow-visible`}
+          className={`${styles.grid} block w-full h-auto overflow-visible max-w-full`}
           data-grid
           viewBox={`0 0 ${width} ${height}`}
           role="img"
           aria-label={`${totalLabel} GitHub contributions in the last year`}
           preserveAspectRatio="xMidYMid meet"
         >
+          {/* Month Header Labels */}
+          {monthLabels.map(({ month, col }) => (
+            <text
+              key={`${month}-${col}`}
+              x={LEFT_OFFSET + col * STEP}
+              y={12}
+              className={styles.monthLabel}
+            >
+              {month}
+            </text>
+          ))}
+
+          {/* Day Row Labels */}
+          <text x={0} y={TOP_OFFSET + 1 * STEP + 9} className={styles.dayLabel}>
+            Mon
+          </text>
+          <text x={0} y={TOP_OFFSET + 3 * STEP + 9} className={styles.dayLabel}>
+            Wed
+          </text>
+          <text x={0} y={TOP_OFFSET + 5 * STEP + 9} className={styles.dayLabel}>
+            Fri
+          </text>
+
+          {/* Grid Cells */}
           {weeks.map((week, col) =>
             week.map((cell, row) =>
               cell ? (
@@ -258,12 +295,12 @@ export default function Contributions() {
                   data-cell
                   data-key={`${col}-${row}`}
                   data-level={cell.level}
-                  x={col * STEP}
-                  y={row * STEP}
+                  x={LEFT_OFFSET + col * STEP}
+                  y={TOP_OFFSET + row * STEP}
                   width={CELL}
                   height={CELL}
-                  rx={2.5}
-                  ry={2.5}
+                  rx={2}
+                  ry={2}
                 >
                   <title>{`${cell.count} contribution${cell.count === 1 ? "" : "s"} on ${cell.date}`}</title>
                 </rect>
@@ -271,6 +308,7 @@ export default function Contributions() {
             ),
           )}
 
+          {/* Snake Segments */}
           {!reduced && (
             <g className={styles.snake} data-snake aria-hidden="true">
               {Array.from({ length: TAIL }, (_, k) => (
@@ -282,8 +320,8 @@ export default function Contributions() {
                   y={0}
                   width={CELL}
                   height={CELL}
-                  rx={3}
-                  ry={3}
+                  rx={2.5}
+                  ry={2.5}
                 />
               ))}
             </g>
@@ -293,19 +331,19 @@ export default function Contributions() {
 
       {/* Footer Legend */}
       <div className={styles.footer}>
-        <div className="flex items-center gap-2 text-zinc-500 text-[11px]">
-          <span className={styles.legendLabel}>LESS</span>
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2 text-zinc-400 text-xs font-sans">
+          <span className="text-[11px] text-[#8b949e]">Learn how we count contributions</span>
+        </div>
+
+        <div className="flex items-center gap-2 text-[#8b949e] text-xs">
+          <span className={styles.legendLabel}>Less</span>
+          <div className="flex items-center gap-1">
             {LEVELS.map((l) => (
               <span key={l} className={styles.legendCell} data-level={l} />
             ))}
           </div>
-          <span className={styles.legendLabel}>MORE</span>
+          <span className={styles.legendLabel}>More</span>
         </div>
-
-        <span className="text-[11px] text-zinc-500 uppercase tracking-widest font-syne">
-          LIVE SNAKE ANIMATION
-        </span>
       </div>
     </div>
   );

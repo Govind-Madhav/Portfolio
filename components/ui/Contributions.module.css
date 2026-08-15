@@ -1,47 +1,25 @@
-/* ABOUT PAGE · Contributions — GitHub heatmap + accent snake. */
+/* ABOUT PAGE · Contributions — Official GitHub Heatmap layout + snake animation. */
 
 .inner {
   width: 100%;
   margin: 0 auto;
 
-  --snake: #f59e0b; /* amber */
+  --snake: #39d353; /* vibrant emerald green snake */
 
-  /* Vibrant Amber Contribution Scale */
-  --cell-0: #161618;
-  --cell-1: #451a03;
-  --cell-2: #78350f;
-  --cell-3: #d97706;
-  --cell-4: #f59e0b;
+  /* Classic GitHub Green Level Scale */
+  --cell-0: #161b22;
+  --cell-1: #0e4429;
+  --cell-2: #006d32;
+  --cell-3: #26a641;
+  --cell-4: #39d353;
 
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 24px;
-  margin-bottom: 32px;
-  border-bottom: 2px solid var(--border, #262626);
-}
-
-.eyebrow {
-  margin: 0;
-}
-
-.count {
-  font-family: var(--font-inter, sans-serif);
-  font-size: clamp(13px, 1.2vw, 16px);
-  letter-spacing: 0.1em;
-  color: var(--text-muted, #a3a3a3);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ── grid ── */
 .gridWrap {
   width: 100%;
-  padding: 8px 0;
+  padding: 4px 0;
 }
 
 .grid {
@@ -51,6 +29,22 @@
   overflow: visible;
 }
 
+/* Month & Day Labels */
+.monthLabel {
+  fill: #8b949e;
+  font-family: var(--font-inter, -apple-system, sans-serif);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.dayLabel {
+  fill: #8b949e;
+  font-family: var(--font-inter, -apple-system, sans-serif);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+/* Cells */
 .cell {
   fill: var(--cell-0);
   transition: fill 0.45s var(--ease-out-quart);
@@ -67,7 +61,7 @@
 }
 .cell[data-level="4"] {
   fill: var(--cell-4);
-  filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.5));
+  filter: drop-shadow(0 0 3px rgba(57, 211, 83, 0.4));
 }
 
 /* Consumed: drains back to empty */
@@ -79,7 +73,7 @@
 .biting {
   fill: var(--snake) !important;
   transition: none !important;
-  filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.8));
+  filter: drop-shadow(0 0 6px rgba(57, 211, 83, 0.8));
 }
 
 /* ── snake ── */
@@ -89,19 +83,19 @@
   transform-origin: center;
 }
 
-/* Head reads a touch brighter with a soft accent halo */
+/* Head reads brighter with a soft glow */
 .seg:first-child {
-  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.9));
+  filter: drop-shadow(0 0 8px rgba(57, 211, 83, 0.9));
 }
 
-/* ── footer: legend + controls ── */
+/* ── footer ── */
 .footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  margin-top: 16px;
+  margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--border, #262626);
 }
@@ -109,27 +103,25 @@
 .legend {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-family: var(--font-inter, sans-serif);
-  font-size: clamp(11px, 1vw, 13px);
-  letter-spacing: 0.08em;
-  color: var(--text-muted, #a3a3a3);
+  font-size: 11px;
+  color: #8b949e;
 }
 
 .legendLabel {
   margin: 0 4px;
-  text-transform: uppercase;
   font-size: 10px;
-  font-family: var(--font-mono, monospace);
-  color: #71717a;
+  font-family: var(--font-inter, sans-serif);
+  color: #8b949e;
 }
 
 .legendCell {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
   background: var(--cell-0);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.04);
 }
 
 .legendCell[data-level="1"] {
@@ -143,13 +135,7 @@
 }
 .legendCell[data-level="4"] {
   background: var(--cell-4);
-  box-shadow: 0 0 6px rgba(245, 158, 11, 0.4);
-}
-
-.controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  box-shadow: 0 0 4px rgba(57, 211, 83, 0.4);
 }
 
 @media (max-width: 560px) {
