@@ -122,41 +122,40 @@ export default function Contributions() {
         }
       };
 
+      // Smooth snake path: slithers column-by-column across the timeline from left to right,
+      // alternating row direction (boustrophedon wave) so movement is 100% continuous & smooth.
       const buildRoute = (): Pt[] => {
-        if (!targets.length) return [];
-        const visited = new Set<string>();
-        const start = targets[Math.floor(Math.random() * targets.length)];
-        if (!start) return [];
-        let cur: Pt = { ...start };
-        visited.add(`${cur.col}-${cur.row}`);
-        const route: Pt[] = [{ ...cur }];
+        if (!cols) return [];
+        const route: Pt[] = [];
 
-        while (visited.size < targets.length) {
-          let best: Pt | null = null;
-          let bestD = Infinity;
-          for (const t of targets) {
-            if (visited.has(`${t.col}-${t.row}`)) continue;
-            const d = Math.abs(t.col - cur.col) + Math.abs(t.row - cur.row);
-            if (d < bestD) {
-              bestD = d;
-              best = t;
+        // Find the first and last columns that contain lit targets
+        let firstCol = 0;
+        let lastCol = cols - 1;
+        for (let c = 0; c < cols; c++) {
+          if (weeks[c]?.some((cell: any) => cell && cell.level > 0)) {
+            firstCol = c;
+            break;
+          }
+        }
+        for (let c = cols - 1; c >= 0; c--) {
+          if (weeks[c]?.some((cell: any) => cell && cell.level > 0)) {
+            lastCol = c;
+            break;
+          }
+        }
+
+        // Slither through active columns
+        for (let c = firstCol; c <= lastCol; c++) {
+          const isEven = (c - firstCol) % 2 === 0;
+          if (isEven) {
+            for (let r = 0; r < ROWS; r++) {
+              route.push({ col: c, row: r });
+            }
+          } else {
+            for (let r = ROWS - 1; r >= 0; r--) {
+              route.push({ col: c, row: r });
             }
           }
-          if (!best) break;
-
-          let { col, row } = cur;
-          let axis = 0;
-          while (col !== best.col || row !== best.row) {
-            const dc = best.col - col;
-            const dr = best.row - row;
-            const moveH = dc !== 0 && dr !== 0 ? axis++ % 2 === 0 : dc !== 0;
-            if (moveH) col += Math.sign(dc);
-            else row += Math.sign(dr);
-            route.push({ col, row });
-            const k = `${col}-${row}`;
-            if (litKeys.has(k)) visited.add(k);
-          }
-          cur = best;
         }
         return route;
       };
@@ -178,11 +177,13 @@ export default function Contributions() {
             gsap.set(seg, { autoAlpha: 0 });
             continue;
           }
+          // Set SVG attributes directly so positioning matches SVG viewBox exactly
           gsap.set(seg, {
-            x: LEFT_OFFSET + (a.col + (b.col - a.col) * f) * STEP,
-            y: TOP_OFFSET + (a.row + (b.row - a.row) * f) * STEP,
+            attr: {
+              x: LEFT_OFFSET + (a.col + (b.col - a.col) * f) * STEP,
+              y: TOP_OFFSET + (a.row + (b.row - a.row) * f) * STEP,
+            },
             autoAlpha: headOpacity(k),
-            force3D: true,
           });
         }
       };
