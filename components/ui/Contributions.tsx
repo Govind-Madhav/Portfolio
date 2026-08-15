@@ -2,7 +2,7 @@
 
 /* ABOUT PAGE · Contributions — Official GitHub Heatmap layout + snake animation. */
 
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, useState, useEffect } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/useReducedMotion";
@@ -30,9 +30,27 @@ type Pt = { col: number; row: number };
 
 export default function Contributions() {
   const reduced = useReducedMotion();
-  const { total, weeks } = githubContributions;
+  const [weeksData, setWeeksData] = useState<any[][]>(githubContributions.weeks);
+  const [totalCount, setTotalCount] = useState<number>(githubContributions.total);
 
-  const totalLabel = total.toLocaleString("en-US");
+  useEffect(() => {
+    fetch("/api/github-stats")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.weeks && Array.isArray(data.weeks) && data.weeks.length > 0) {
+          setWeeksData(data.weeks);
+        }
+        if (data.totalContributions) {
+          setTotalCount(data.totalContributions);
+        }
+      })
+      .catch(() => {
+        // Fail silently, fallback to githubContributions
+      });
+  }, []);
+
+  const weeks = weeksData;
+  const totalLabel = totalCount.toLocaleString("en-US");
   const sectionRef = useRef<HTMLDivElement>(null);
 
   const cols = weeks.length;
