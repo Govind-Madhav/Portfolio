@@ -36,20 +36,20 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
     <div className="my-10 w-full flex flex-col space-y-4">
       {/* Featured Main Image Showcase */}
       <div
-        className="relative w-full h-[380px] sm:h-[500px] md:h-[540px] rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl bg-[#080808] group cursor-pointer"
+        className="relative w-full aspect-[16/9] min-h-[320px] max-h-[520px] rounded-2xl overflow-hidden border border-zinc-800/90 shadow-2xl bg-[#060608] group cursor-pointer flex items-center justify-center p-2 sm:p-4"
         onClick={() => setIsFullscreen(true)}
       >
         <Image
           src={currentImage}
           alt={`${title} Screenshot ${currentIndex + 1}`}
           fill
-          className="object-cover object-top hover:scale-[1.01] transition-transform duration-500"
+          className="object-contain hover:scale-[1.01] transition-transform duration-300 drop-shadow-xl"
           unoptimized={true}
           priority
         />
 
         {/* Ambient Overlay */}
-        <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300" />
+        <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-50 group-hover:opacity-30 transition-opacity duration-300" />
 
         {/* Navigation Arrows (if multiple images) */}
         {images.length > 1 && (
@@ -58,7 +58,7 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
               onClick={handlePrev}
               type="button"
               aria-label="Previous Screenshot"
-              className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/70 border border-zinc-700/80 text-amber hover:bg-amber hover:text-black flex items-center justify-center transition-all shadow-lg backdrop-blur-md opacity-80 group-hover:opacity-100"
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/80 border border-zinc-700/80 text-amber hover:bg-amber hover:text-black flex items-center justify-center transition-all shadow-lg backdrop-blur-md opacity-80 group-hover:opacity-100"
             >
               ←
             </button>
@@ -66,7 +66,7 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
               onClick={handleNext}
               type="button"
               aria-label="Next Screenshot"
-              className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/70 border border-zinc-700/80 text-amber hover:bg-amber hover:text-black flex items-center justify-center transition-all shadow-lg backdrop-blur-md opacity-80 group-hover:opacity-100"
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/80 border border-zinc-700/80 text-amber hover:bg-amber hover:text-black flex items-center justify-center transition-all shadow-lg backdrop-blur-md opacity-80 group-hover:opacity-100"
             >
               →
             </button>
@@ -95,7 +95,7 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
               key={img}
               type="button"
               onClick={() => setCurrentIndex(idx)}
-              className={`relative flex-shrink-0 w-24 h-16 sm:w-28 sm:h-18 rounded-xl overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
+              className={`relative flex-shrink-0 w-24 h-16 sm:w-28 sm:h-18 rounded-xl overflow-hidden border-2 transition-all duration-200 cursor-pointer bg-[#0a0a0c] p-1 ${
                 idx === currentIndex
                   ? "border-amber shadow-lg shadow-amber/20 scale-105"
                   : "border-zinc-800/80 opacity-60 hover:opacity-100 hover:border-zinc-600"
@@ -105,7 +105,7 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
                 src={img}
                 alt={`Thumbnail ${idx + 1}`}
                 fill
-                className="object-cover object-top"
+                className="object-contain"
                 unoptimized={true}
               />
             </button>
