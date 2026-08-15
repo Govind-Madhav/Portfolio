@@ -222,25 +222,29 @@ export default function Contributions() {
   );
 
   return (
-    <div ref={sectionRef} className="w-full p-6 font-sans bg-[#0a0a0a] border border-[#262626] rounded-xl flex flex-col justify-between space-y-4 hover:border-amber/40 transition-colors shadow-xl">
+    <div
+      ref={sectionRef}
+      className={`${styles.inner} w-full p-6 font-sans bg-[#0a0a0a] border border-[#262626] rounded-xl flex flex-col justify-between space-y-4 hover:border-amber/40 transition-colors shadow-xl`}
+    >
       {/* Header Bar */}
       <div className="flex items-center justify-between border-b border-[#262626] pb-3">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-amber animate-pulse"></span>
-          <span className="text-xs font-bold text-amber tracking-wider uppercase">GitHub Contribution Heatmap</span>
+          <span className="text-xs font-bold text-amber tracking-wider uppercase">
+            GitHub Contribution Heatmap
+          </span>
         </div>
         <span className="text-[10px] font-mono text-zinc-400 bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded-md">
           {totalLabel} COMMITS IN LAST YEAR
         </span>
       </div>
 
-      {/* SVG Grid Container */}
-      <div className="w-full overflow-x-auto py-2 flex justify-center scrollbar-thin scrollbar-thumb-zinc-800">
+      {/* SVG Grid Container - Scaled to fill 100% of card width */}
+      <div className="w-full overflow-x-auto py-2 flex items-center justify-center scrollbar-thin scrollbar-thumb-zinc-800">
         <svg
-          className="block overflow-visible"
+          className={`${styles.grid} block w-full h-auto overflow-visible`}
           data-grid
           viewBox={`0 0 ${width} ${height}`}
-          style={{ width: "100%", maxWidth: `${width}px`, height: "auto" }}
           role="img"
           aria-label={`${totalLabel} GitHub contributions in the last year`}
           preserveAspectRatio="xMidYMid meet"
@@ -288,15 +292,15 @@ export default function Contributions() {
       </div>
 
       {/* Footer Legend */}
-      <div className="flex items-center justify-between border-t border-[#262626] pt-3 text-xs font-mono">
+      <div className={styles.footer}>
         <div className="flex items-center gap-2 text-zinc-500 text-[11px]">
-          <span>LESS</span>
+          <span className={styles.legendLabel}>LESS</span>
           <div className="flex items-center gap-1.5">
             {LEVELS.map((l) => (
               <span key={l} className={styles.legendCell} data-level={l} />
             ))}
           </div>
-          <span>MORE</span>
+          <span className={styles.legendLabel}>MORE</span>
         </div>
 
         <span className="text-[11px] text-zinc-500 uppercase tracking-widest font-syne">
