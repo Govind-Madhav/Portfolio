@@ -31,7 +31,8 @@ export default function ProjectCard({ project }: { project: ProjectCardData }) {
               src={project.coverImage}
               alt={project.title}
               fill
-              className="object-cover grayscale-[20%]"
+              className="object-cover object-top hover:scale-105 transition-transform duration-500"
+              unoptimized={true}
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-bg-elevated text-4xl font-bold text-white/10 uppercase font-syne">

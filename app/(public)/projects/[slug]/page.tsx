@@ -123,24 +123,28 @@ export default async function ProjectDetailPage({ params }: Props) {
         }}
       />
       {/* Hero Section */}
-      <section className="relative w-full h-[60vh] overflow-hidden bg-bg-surface border-b border-border">
+      <section className="relative w-full h-[55vh] min-h-[380px] overflow-hidden bg-[#0d0d0d] border-b border-zinc-800">
         {project.coverImage ? (
           <Image
             src={project.coverImage}
             alt={project.title}
             fill
-            className="object-cover"
+            className="object-cover object-top opacity-80"
             priority
+            unoptimized={true}
           />
         ) : (
-          <div className="absolute inset-0 bg-bg-elevated flex items-center justify-center text-[10vw] font-syne font-extrabold text-white/5 uppercase">
-            {project.title.charAt(0)}
+          <div className="absolute inset-0 bg-gradient-to-br from-amber-500/20 via-zinc-900 to-[#0a0a0a] flex items-center justify-center">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.15),transparent_70%)]" />
+            <span className="font-syne font-extrabold text-[15vw] text-amber/10 select-none uppercase">
+              {project.title.charAt(0)}
+            </span>
           </div>
         )}
         <div
           className="absolute inset-0 z-1 pointer-events-none"
           style={{
-            background: "linear-gradient(to top, #0a0a0a 0%, rgba(10,10,10,0.4) 60%, rgba(10,10,10,0) 100%)",
+            background: "linear-gradient(to top, #0a0a0a 0%, rgba(10,10,10,0.5) 50%, rgba(10,10,10,0.2) 100%)",
           }}
         />
         <Link
