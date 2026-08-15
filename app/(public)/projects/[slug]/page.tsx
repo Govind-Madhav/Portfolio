@@ -222,6 +222,25 @@ export default async function ProjectDetailPage({ params }: Props) {
           </div>
         </div>
 
+        {/* Project Screenshot / Template Showcase */}
+        {coverImage && (
+          <div className="my-10 relative w-full h-[360px] sm:h-[480px] rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl bg-[#080808] group">
+            <Image
+              src={coverImage}
+              alt={`${project.title} Interface Screenshot`}
+              fill
+              className="object-cover object-top hover:scale-[1.02] transition-transform duration-500"
+              unoptimized={true}
+              priority
+            />
+            <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity duration-300" />
+            <div className="absolute bottom-4 left-4 z-10 flex items-center gap-2 bg-black/85 backdrop-blur-md border border-zinc-800/80 px-3.5 py-1.5 rounded-lg text-xs font-mono text-amber shadow-lg">
+              <span>🖼️</span>
+              <span className="font-semibold uppercase tracking-wider">{project.title} — System Interface Preview</span>
+            </div>
+          </div>
+        )}
+
         {/* Divider */}
         <div className="w-full h-[1px] bg-zinc-800 my-10" />
 
