@@ -231,24 +231,58 @@ async function fetchPublicGithubStats(username: string): Promise<RealtimeGithubD
     });
     if (contribRes.ok) {
       const html = await contribRes.text();
-      const tdRegex = /<td[^>]*data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d+)"[^>]*>[\s\S]*?<tool-tip[^>]*>(.*?)<\/tool-tip>/g;
 
-      const daysList: Array<{ date: string; count: number; level: number }> = [];
+      // Map tooltips by element ID
+      const tooltipMap = new Map<string, string>();
+      const tooltipRegex = /<tool-tip[^>]*for="([^"]+)"[^>]*>(.*?)<\/tool-tip>/g;
+      let tMatch;
+      while ((tMatch = tooltipRegex.exec(html)) !== null) {
+        if (tMatch[1] && tMatch[2]) {
+          tooltipMap.set(tMatch[1], tMatch[2]);
+        }
+      }
+
+      // Parse days from td elements
+      const tdRegex = /<td[^>]*data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d+)"[^>]*id="([^"]+)"[^>]*>/g;
       let match;
-      let parsedSum = 0;
+      const daysMap = new Map<string, { date: string; count: number; level: number }>();
+
       while ((match = tdRegex.exec(html)) !== null) {
         const date = match[1]!;
         const level = parseInt(match[2]!, 10);
-        const tooltipText = match[3]!;
+        const id = match[3]!;
 
+        const tooltipText = tooltipMap.get(id) || "";
         let count = 0;
         const countMatch = /(?:(\d+)|(No))\s+contribution/.exec(tooltipText);
         if (countMatch) {
           count = countMatch[1] ? parseInt(countMatch[1], 10) : 0;
+        } else if (level > 0) {
+          count = level;
         }
-        parsedSum += count;
-        daysList.push({ date, count, level });
+
+        daysMap.set(date, { date, count, level });
       }
+
+      // Fallback regex if attributes in <td> vary in order
+      if (daysMap.size === 0) {
+        const fallbackTdRegex = /<td[^>]*data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d+)"[^>]*>/g;
+        let fbMatch;
+        while ((fbMatch = fallbackTdRegex.exec(html)) !== null) {
+          const date = fbMatch[1]!;
+          const level = parseInt(fbMatch[2]!, 10);
+          if (!daysMap.has(date)) {
+            daysMap.set(date, { date, count: level > 0 ? level : 0, level });
+          }
+        }
+      }
+
+      const daysList = Array.from(daysMap.values());
+      // Crucial: sort days chronologically by date ascending so week columns contain Sun-Sat consecutive days
+      daysList.sort((a, b) => a.date.localeCompare(b.date));
+
+      let parsedSum = 0;
+      daysList.forEach((d) => (parsedSum += d.count));
 
       if (parsedSum > 0) totalContributions = parsedSum;
 
