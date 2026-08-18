@@ -16,4 +16,12 @@ diff*.txt
 skills-lock.json
 vercel log
 
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+.terraform.lock.hcl
+
 
