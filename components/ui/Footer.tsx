@@ -116,8 +116,8 @@ export default async function Footer() {
               alt="Govind Madhav Logo"
               width={40}
               height={40}
-              className="w-10 h-10 object-contain"
-              style={{ borderRadius: "5px" }}
+              className="w-10 h-10 object-contain rounded-lg shadow-md"
+              unoptimized
             />
           </Link>
           

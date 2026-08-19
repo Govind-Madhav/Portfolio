@@ -283,10 +283,11 @@ export default function Navbar({
           >
             <Image
               src="/logo.png"
-              alt="Logo"
-              width={32}
-              height={32}
-              className="w-8 h-8 object-contain rounded-[4px]"
+              alt="Govind Madhav Logo"
+              width={36}
+              height={36}
+              className="w-9 h-9 object-contain rounded-lg shadow-md"
+              unoptimized
               priority
             />
           </Link>

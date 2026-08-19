@@ -32,10 +32,10 @@ interface SkillsSectionProps {
 export default function SkillsSection({ skills }: SkillsSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   
-  if (!skills || skills.length === 0) return null;
+  const safeSkills = skills || [];
 
   // Group skills by category
-  const groupedSkills = skills.reduce((acc, skill) => {
+  const groupedSkills = safeSkills.reduce((acc, skill) => {
     const cat = skill.category || "Other";
     if (!acc[cat]) acc[cat] = [];
     acc[cat].push(skill);
