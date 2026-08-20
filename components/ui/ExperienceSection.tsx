@@ -53,13 +53,13 @@ export default function ExperienceSection({ experiences }: ExperienceSectionProp
   });
 
   return (
-    <section className="border-t border-[#262626] bg-[#0a0a0a] py-20 px-4 md:px-0">
+    <section className="relative z-10 border-t border-[#262626] bg-transparent py-20 px-4 md:px-0">
       <div className="max-w-3xl mx-auto">
         <span className="font-inter font-semibold text-[11px] tracking-[0.2em] text-zinc-500 mb-2 block uppercase text-left">
           TIMELINE
         </span>
         <h2 className="font-syne font-bold text-3xl text-white mb-12 uppercase text-left">
-          Professional Experience
+          Leadership & Experience
         </h2>
 
         <div className="relative border-l border-[#1f1f1f] pl-6 ml-3 space-y-8 text-left">
@@ -71,7 +71,7 @@ export default function ExperienceSection({ experiences }: ExperienceSectionProp
               </span>
 
               {/* Experience Card */}
-              <div className="border border-[#1f1f1f] bg-[#0e0e0e] p-6 transition-all duration-200 hover:border-[#F59E0B]/40">
+              <div className="relative z-10 border border-[#1f1f1f] bg-[#0e0e0e] p-6 transition-all duration-200 hover:border-[#F59E0B]/40 shadow-2xl">
                 {/* Header Row */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
                   <h3 className="font-syne font-bold text-base text-white">

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import CursorGrid from "./CursorGrid";
 
 export default function InteractiveBackground() {
   const bgRef = useRef<HTMLDivElement>(null);
@@ -15,7 +16,6 @@ export default function InteractiveBackground() {
     const yTo = gsap.quickTo(bg, "--mouse-y", { duration: 0.8, ease: "power3" });
 
     const handleMouseMove = (e: MouseEvent) => {
-      // Calculate mouse position as a percentage of the window
       const x = (e.clientX / window.innerWidth) * 100;
       const y = (e.clientY / window.innerHeight) * 100;
       xTo(x);
@@ -30,7 +30,25 @@ export default function InteractiveBackground() {
   }, []);
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-[-1] overflow-hidden bg-[#0a0a0a]">
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#0a0a0a]">
+      {/* Interactive Cursor Grid */}
+      <div className="absolute inset-0 opacity-100">
+        <CursorGrid
+          cellSize={65}
+          color="#F59E0B"
+          radius={220}
+          falloff="smooth"
+          holdTime={400}
+          fadeDuration={800}
+          lineWidth={1.2}
+          maxOpacity={0.85}
+          fillOpacity={0.2}
+          gridOpacity={0.12}
+          clickPulse
+          pulseSpeed={600}
+        />
+      </div>
+
       {/* Dynamic spotlight gradient */}
       <div
         ref={bgRef}
@@ -40,10 +58,7 @@ export default function InteractiveBackground() {
         }}
       />
       
-      {/* Subtle grid pattern */}
-      <div className="absolute inset-0 bg-grid opacity-[0.15]" />
-      
-      {/* Noise texture overlay for premium feel */}
+      {/* Noise texture overlay */}
       <div 
         className="absolute inset-0 opacity-[0.03]" 
         style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")' }}
