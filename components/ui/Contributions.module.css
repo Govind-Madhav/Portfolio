@@ -4,14 +4,14 @@
   width: 100%;
   margin: 0 auto;
 
-  --snake: #39d353; /* vibrant emerald green snake */
+  --snake: #34d399; /* vibrant emerald green snake */
 
-  /* Classic GitHub Green Level Scale */
-  --cell-0: #161b22;
-  --cell-1: #0e4429;
-  --cell-2: #006d32;
-  --cell-3: #26a641;
-  --cell-4: #39d353;
+  /* Cohesive Dark Zinc + Vibrant Emerald Level Scale matching portfolio dark theme */
+  --cell-0: #141414;
+  --cell-1: #064e3b;
+  --cell-2: #047857;
+  --cell-3: #10b981;
+  --cell-4: #34d399;
 
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
@@ -31,14 +31,14 @@
 
 /* Month & Day Labels */
 .monthLabel {
-  fill: #8b949e;
+  fill: #a1a1aa;
   font-family: var(--font-inter, -apple-system, sans-serif);
   font-size: 10px;
   font-weight: 500;
 }
 
 .dayLabel {
-  fill: #8b949e;
+  fill: #71717a;
   font-family: var(--font-inter, -apple-system, sans-serif);
   font-size: 9px;
   font-weight: 500;
@@ -47,6 +47,8 @@
 /* Cells */
 .cell {
   fill: var(--cell-0);
+  stroke: rgba(255, 255, 255, 0.03);
+  stroke-width: 0.5px;
   transition: fill 0.45s var(--ease-out-quart);
 }
 
@@ -61,7 +63,7 @@
 }
 .cell[data-level="4"] {
   fill: var(--cell-4);
-  filter: drop-shadow(0 0 3px rgba(57, 211, 83, 0.4));
+  filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.5));
 }
 
 /* Consumed: drains back to empty */
@@ -73,7 +75,7 @@
 .biting {
   fill: var(--snake) !important;
   transition: none !important;
-  filter: drop-shadow(0 0 6px rgba(57, 211, 83, 0.8));
+  filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.8));
 }
 
 /* ── snake ── */
@@ -85,7 +87,7 @@
 
 /* Head reads brighter with a soft glow */
 .seg:first-child {
-  filter: drop-shadow(0 0 8px rgba(57, 211, 83, 0.9));
+  filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.9));
 }
 
 /* ── footer ── */
@@ -95,9 +97,9 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  margin-top: 14px;
+  margin-top: 10px;
   padding-top: 12px;
-  border-top: 1px solid var(--border, #262626);
+  border-top: 1px solid #262626;
 }
 
 .legend {
@@ -106,14 +108,14 @@
   gap: 5px;
   font-family: var(--font-inter, sans-serif);
   font-size: 11px;
-  color: #8b949e;
+  color: #a1a1aa;
 }
 
 .legendLabel {
   margin: 0 4px;
   font-size: 10px;
   font-family: var(--font-inter, sans-serif);
-  color: #8b949e;
+  color: #71717a;
 }
 
 .legendCell {
@@ -121,7 +123,7 @@
   height: 10px;
   border-radius: 2px;
   background: var(--cell-0);
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .legendCell[data-level="1"] {
@@ -135,7 +137,7 @@
 }
 .legendCell[data-level="4"] {
   background: var(--cell-4);
-  box-shadow: 0 0 4px rgba(57, 211, 83, 0.4);
+  box-shadow: 0 0 4px rgba(52, 211, 153, 0.4);
 }
 
 @media (max-width: 560px) {

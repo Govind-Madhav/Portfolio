@@ -65,10 +65,10 @@ export default function Contributions() {
 
     weeks.forEach((week, col) => {
       const firstDay = week.find((cell) => cell && cell.date);
-      if (firstDay) {
-        const d = new Date(firstDay.date);
-        const m = d.getMonth();
-        if (m !== lastMonth) {
+      if (firstDay && typeof firstDay.date === "string") {
+        const parts = firstDay.date.split("-");
+        const m = parseInt(parts[1] || "", 10) - 1; // 0-indexed month (0=Jan, 11=Dec)
+        if (!isNaN(m) && m !== lastMonth) {
           // Prevent placing month labels too close to each other
           const prevLabel = labels[labels.length - 1];
           if (!prevLabel || col - prevLabel.col >= 3) {
@@ -274,8 +274,27 @@ export default function Contributions() {
   return (
     <div
       ref={sectionRef}
-      className={`${styles.inner} w-full p-5 sm:p-6 font-sans bg-[#0d1117] border border-[#30363d] rounded-xl flex flex-col justify-between space-y-4 hover:border-emerald-500/40 transition-colors shadow-2xl`}
+      className={`${styles.inner} w-full p-6 font-sans bg-[#0a0a0a] border border-[#262626] rounded-xl flex flex-col justify-between space-y-4 hover:border-amber/40 transition-colors shadow-lg`}
     >
+      {/* Card Header matching GithubStatsCard, TopLanguagesCard, and StreakCard */}
+      <div className="flex items-center justify-between border-b border-[#262626] pb-3">
+        <div className="flex items-center gap-2">
+          <svg className="w-4 h-4 fill-amber" viewBox="0 0 24 24">
+            <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64 7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
+          </svg>
+          <span className="text-xs font-bold text-amber tracking-wider uppercase">
+            {totalLabel} Contributions in the last year
+          </span>
+        </div>
+        <span className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-500/30">
+          <span className="flex h-1.5 w-1.5 relative">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+          </span>
+          Live Heatmap
+        </span>
+      </div>
+
       {/* SVG Grid Container */}
       <div className="w-full overflow-x-auto py-1 flex items-center justify-center scrollbar-thin scrollbar-thumb-zinc-800">
         <svg
@@ -356,10 +375,10 @@ export default function Contributions() {
       {/* Footer Legend */}
       <div className={styles.footer}>
         <div className="flex items-center gap-2 text-zinc-400 text-xs font-sans">
-          <span className="text-[11px] text-[#8b949e]">Learn how we count contributions</span>
+          <span className="text-[11px] text-zinc-400">Learn how we count contributions</span>
         </div>
 
-        <div className="flex items-center gap-2 text-[#8b949e] text-xs">
+        <div className="flex items-center gap-2 text-zinc-400 text-xs">
           <span className={styles.legendLabel}>Less</span>
           <div className="flex items-center gap-1">
             {LEVELS.map((l) => (
