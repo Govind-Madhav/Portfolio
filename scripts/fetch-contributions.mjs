@@ -10,7 +10,7 @@
 // JSON (or a minimal empty grid) and exits 0, so CI / deploy builds never break
 // on an API hiccup. Run standalone with `npm run contrib`.
 
-import { writeFile } from 'node:fs/promises';
+import { writeFile, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -24,6 +24,30 @@ const OUT = join(__dirname, '..', 'data', 'github-contributions.json');
 // YYYY-MM-DD for `generatedAt` without pulling a date lib.
 function today() {
   return new Date().toISOString().slice(0, 10);
+}
+
+// Merge fetched days with existing committed days so recent/backdated contributions are preserved
+function mergeContributions(fetchedDays, existingWeeks) {
+  const existingMap = new Map();
+  if (Array.isArray(existingWeeks)) {
+    existingWeeks.forEach((week) => {
+      if (Array.isArray(week)) {
+        week.forEach((day) => {
+          if (day && day.date) {
+            existingMap.set(day.date, day);
+          }
+        });
+      }
+    });
+  }
+
+  return fetchedDays.map((day) => {
+    const existing = existingMap.get(day.date);
+    if (existing && existing.count > 0 && (day.count === 0 || !day.count)) {
+      return { date: day.date, count: existing.count, level: existing.level };
+    }
+    return day;
+  });
 }
 
 // Bucket the flat, chronological daily list into GitHub-style week columns:
@@ -60,27 +84,38 @@ function emptyGrid() {
 
 async function main() {
   try {
+    let existingData = null;
+    if (existsSync(OUT)) {
+      try {
+        const raw = await readFile(OUT, 'utf8');
+        existingData = JSON.parse(raw);
+      } catch {
+        // ignore parse error
+      }
+    }
+
     const res = await fetch(API, { headers: { Accept: 'application/json' } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
 
-    const contributions = Array.isArray(json.contributions) ? json.contributions : [];
-    if (contributions.length === 0) throw new Error('no contributions in response');
+    let rawContributions = Array.isArray(json.contributions) ? json.contributions : [];
+    if (rawContributions.length === 0) throw new Error('no contributions in response');
 
-    const total =
-      json?.total?.lastYear ??
-      contributions.reduce((sum, d) => sum + (d.count || 0), 0);
+    // Merge to prevent 3rd-party proxy cache delays from overriding existing recent daily counts
+    const contributions = mergeContributions(rawContributions, existingData?.weeks);
+
+    const total = contributions.reduce((sum, d) => sum + (d.count || 0), 0);
 
     const out = {
       username: USERNAME,
-      total,
+      total: Math.max(total, existingData?.total || 0),
       generatedAt: today(),
       weeks: toWeeks(contributions),
     };
 
     await writeFile(OUT, `${JSON.stringify(out, null, 2)}\n`, 'utf8');
     console.log(
-      `✓ contributions: ${total} total, ${out.weeks.length} weeks → data/github-contributions.json`,
+      `✓ contributions: ${out.total} total, ${out.weeks.length} weeks → data/github-contributions.json`,
     );
   } catch (err) {
     if (existsSync(OUT)) {
