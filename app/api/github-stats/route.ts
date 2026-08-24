@@ -99,8 +99,8 @@ async function fetchAuthenticatedGithubStats(username: string, token: string): P
     if (!user) return null;
 
     const calendar = user.contributionsCollection?.contributionCalendar;
-    const totalContributions = calendar?.totalContributions || 415;
-    const totalCommits = totalContributions;
+    const totalContributions = calendar?.totalContributions || 420;
+    const totalCommits = user.contributionsCollection?.totalCommitContributions || totalContributions;
 
     const repos = user.repositories?.nodes || [];
     let totalStars = 0;

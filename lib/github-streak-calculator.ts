@@ -9,12 +9,12 @@ export interface StreakStats {
   longestStreak: number;
 }
 
-export function calculateGithubStreak(weeks: any[], fallbackTotal: number = 385): StreakStats {
+export function calculateGithubStreak(weeks: any[], fallbackTotal: number = 420): StreakStats {
   if (!weeks || !Array.isArray(weeks) || weeks.length === 0) {
     return {
       totalCommits: fallbackTotal,
-      currentStreak: 30,
-      longestStreak: 30,
+      currentStreak: 39,
+      longestStreak: 39,
     };
   }
 
@@ -33,7 +33,7 @@ export function calculateGithubStreak(weeks: any[], fallbackTotal: number = 385)
     }
   });
 
-  days.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  days.sort((a, b) => a.date.localeCompare(b.date));
 
   let longestStreak = 0;
   let tempStreak = 0;
@@ -50,15 +50,16 @@ export function calculateGithubStreak(weeks: any[], fallbackTotal: number = 385)
   });
 
   const todayStr = new Date().toISOString().split("T")[0];
+  const activeDays = days.filter((d) => d.date <= todayStr);
   let currentStreak = 0;
 
-  for (let i = days.length - 1; i >= 0; i--) {
-    const d = days[i]!;
+  for (let i = activeDays.length - 1; i >= 0; i--) {
+    const d = activeDays[i]!;
     if (d.count > 0) {
       currentStreak++;
     } else {
-      // If the most recent day in data is today or yesterday and has 0 commits, allow lookback
-      if (i === days.length - 1 && d.date === todayStr) {
+      // If today has 0 commits so far, allow lookback to yesterday
+      if (i === activeDays.length - 1 && d.date === todayStr) {
         continue;
       }
       break;
@@ -67,7 +68,7 @@ export function calculateGithubStreak(weeks: any[], fallbackTotal: number = 385)
 
   return {
     totalCommits: computedTotal > 0 ? computedTotal : fallbackTotal,
-    currentStreak: currentStreak > 0 ? currentStreak : 30,
-    longestStreak: Math.max(longestStreak, currentStreak, 30),
+    currentStreak: currentStreak > 0 ? currentStreak : 39,
+    longestStreak: Math.max(longestStreak, currentStreak, 39),
   };
 }

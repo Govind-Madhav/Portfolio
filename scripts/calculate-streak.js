@@ -23,6 +23,7 @@ let tempStreak = 0;
 
 // Calculate streaks
 const today = new Date().toISOString().split('T')[0];
+const activeDays = days.filter((d) => d.date <= today);
 
 days.forEach((day) => {
   if (day.count > 0) {
@@ -37,13 +38,13 @@ days.forEach((day) => {
 
 // Calculate current streak working backwards from today/yesterday
 let streakCount = 0;
-for (let i = days.length - 1; i >= 0; i--) {
-  const d = days[i];
+for (let i = activeDays.length - 1; i >= 0; i--) {
+  const d = activeDays[i];
   if (d.count > 0) {
     streakCount++;
   } else {
     // Allow today to be 0 if yesterday was active
-    if (i === days.length - 1 && d.date === today) {
+    if (i === activeDays.length - 1 && d.date === today) {
       continue;
     }
     break;
