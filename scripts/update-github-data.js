@@ -1,6 +1,26 @@
 const fs = require('fs');
 const path = require('path');
 
+async function fetchWithRetry(url, options, retries = 4, delayMs = 2000) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, options);
+      if ([502, 503, 504, 429].includes(res.status) && attempt < retries) {
+        console.warn(`[Attempt ${attempt}/${retries}] GitHub API HTTP ${res.status}. Retrying in ${delayMs / 1000}s...`);
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        delayMs *= 2;
+        continue;
+      }
+      return res;
+    } catch (err) {
+      if (attempt === retries) throw err;
+      console.warn(`[Attempt ${attempt}/${retries}] Network request failed: ${err.message}. Retrying...`);
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      delayMs *= 2;
+    }
+  }
+}
+
 async function updateData() {
   const token = process.env.GITHUB_TOKEN || 'REDACTED';
   const query = `{
@@ -22,7 +42,7 @@ async function updateData() {
   }`;
 
   try {
-    const res = await fetch('https://api.github.com/graphql', {
+    const res = await fetchWithRetry('https://api.github.com/graphql', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -31,6 +51,11 @@ async function updateData() {
       },
       body: JSON.stringify({ query })
     });
+
+    if (!res || !res.ok) {
+      console.warn(`GitHub GraphQL API returned status ${res?.status ?? 'unknown'}; keeping fallback data.`);
+      return;
+    }
 
     const data = await res.json();
     if (!data.data?.user) {
