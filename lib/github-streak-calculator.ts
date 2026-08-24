@@ -49,7 +49,7 @@ export function calculateGithubStreak(weeks: any[], fallbackTotal: number = 420)
     }
   });
 
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = new Date().toISOString().split("T")[0] || "";
   const activeDays = days.filter((d) => d.date <= todayStr);
   let currentStreak = 0;
 
