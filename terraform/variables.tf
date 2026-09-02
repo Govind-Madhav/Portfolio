@@ -34,16 +34,22 @@ variable "container_image" {
   default     = "acrgovindportfolio.azurecr.io/portfolio:latest"
 }
 
+variable "use_azure_container_registry" {
+  type        = bool
+  description = "Set to true to provision Azure Container Registry ($5/mo fixed cost). Leave false to use free Docker Hub / GHCR."
+  default     = false
+}
+
 variable "cpu_reservation" {
   type        = number
   description = "Number of vCPUs allocated to the Container App instance."
-  default     = 0.5
+  default     = 0.25
 }
 
 variable "memory_reservation" {
   type        = string
-  description = "Memory allocated to the Container App instance (e.g. '1.0Gi')."
-  default     = "1.0Gi"
+  description = "Memory allocated to the Container App instance (e.g. '0.5Gi')."
+  default     = "0.5Gi"
 }
 
 # ── Application Secrets & Config ───────────────────────────────

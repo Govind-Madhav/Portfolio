@@ -3,59 +3,37 @@ output "resource_group_name" {
   value       = azurerm_resource_group.rg.name
 }
 
-output "acr_name" {
-  description = "The name of the Azure Container Registry."
-  value       = azurerm_container_registry.acr.name
+output "web_app_name" {
+  description = "Name of the deployed Azure Linux Web App."
+  value       = azurerm_linux_web_app.app.name
 }
 
-output "acr_login_server" {
-  description = "The login server for the Azure Container Registry."
-  value       = azurerm_container_registry.acr.login_server
+output "azure_default_url" {
+  description = "The default Azure HTTPS URL."
+  value       = "https://${azurerm_linux_web_app.app.default_hostname}"
 }
 
-output "acr_admin_username" {
-  description = "Admin username for ACR."
-  value       = azurerm_container_registry.acr.admin_username
+output "custom_domain_url" {
+  description = "Your custom domain live URL."
+  value       = "https://govindmadhav.dev"
 }
 
-output "acr_admin_password" {
-  description = "Admin password for ACR."
-  value       = azurerm_container_registry.acr.admin_password
+output "dns_setup_instructions" {
+  description = "DNS CNAME & TXT records to point govindmadhav.dev to your Azure App."
   sensitive   = true
-}
-
-output "container_app_name" {
-  description = "Name of the deployed Container App."
-  value       = azurerm_container_app.app.name
-}
-
-output "container_app_fqdn" {
-  description = "The fully qualified domain name (FQDN) of the application."
-  value       = azurerm_container_app.app.ingress[0].fqdn
-}
-
-output "container_app_url" {
-  description = "The HTTPs URL to access the deployed Next.js portfolio."
-  value       = "https://${azurerm_container_app.app.ingress[0].fqdn}"
-}
-
-output "deployment_instructions" {
-  description = "Commands to build and push your container image to ACR."
   value       = <<EOT
 ===================================================================
-Deployment Quickstart Steps:
+Custom Domain Setup for govindmadhav.dev:
 ===================================================================
-1. Login to Azure Container Registry:
-   az acr login --name ${azurerm_container_registry.acr.name}
+1. Add CNAME record in your registrar (Name.com/Cloudflare/etc.):
+   Type: CNAME
+   Host/Name: @ (or www)
+   Value: ${azurerm_linux_web_app.app.default_hostname}
 
-2. Build your container image locally:
-   docker build -t ${azurerm_container_registry.acr.login_server}/portfolio:latest .
-
-3. Push container image to ACR:
-   docker push ${azurerm_container_registry.acr.login_server}/portfolio:latest
-
-4. Restart your Azure Container App to load the updated image:
-   az containerapp revision restart --name ${azurerm_container_app.app.name} --resource-group ${azurerm_resource_group.rg.name}
+2. Add TXT record for Azure verification:
+   Type: TXT
+   Host/Name: asuid.govindmadhav.dev
+   Value: ${azurerm_linux_web_app.app.custom_domain_verification_id}
 ===================================================================
 EOT
 }

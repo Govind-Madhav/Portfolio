@@ -12,7 +12,7 @@ provider "azurerm" {
   features {}
 }
 
-# ── Resource Group ──────────────────────────────────────────────
+# ── Dedicated Personal Resource Group ────────────────────────────
 
 resource "azurerm_resource_group" "rg" {
   name     = var.resource_group_name
@@ -25,170 +25,45 @@ resource "azurerm_resource_group" "rg" {
   }
 }
 
-# ── Azure Container Registry (ACR) ───────────────────────────────
+# ── App Service Plan (F1 Free Tier — $0.00/month) ────────────────
 
-resource "azurerm_container_registry" "acr" {
-  name                = var.acr_name
+resource "azurerm_service_plan" "plan" {
+  name                = "${var.app_name}-plan"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
-  sku                 = "Basic"
-  admin_enabled       = true
-
-  tags = {
-    Environment = var.environment
-    Project     = var.app_name
-  }
+  os_type             = "Linux"
+  sku_name            = "F1"
 }
 
-# ── Log Analytics Workspace ─────────────────────────────────────
+# ── Linux Web App ───────────────────────────────────────────────
 
-resource "azurerm_log_analytics_workspace" "logs" {
-  name                = "${var.app_name}-logs"
-  location            = azurerm_resource_group.rg.location
+resource "azurerm_linux_web_app" "app" {
+  name                = var.app_name
   resource_group_name = azurerm_resource_group.rg.name
-  sku                 = "PerGB2018"
-  retention_in_days   = 30
-}
+  location            = azurerm_resource_group.rg.location
+  service_plan_id     = azurerm_service_plan.plan.id
 
-# ── Container Apps Environment ──────────────────────────────────
+  site_config {
+    always_on = false # Required for F1 Free tier
 
-resource "azurerm_container_app_environment" "env" {
-  name                       = "${var.app_name}-env"
-  location                   = azurerm_resource_group.rg.location
-  resource_group_name        = azurerm_resource_group.rg.name
-  log_analytics_workspace_id = azurerm_log_analytics_workspace.logs.id
-}
-
-# ── Azure Container App ─────────────────────────────────────────
-
-resource "azurerm_container_app" "app" {
-  name                         = var.app_name
-  container_app_environment_id = azurerm_container_app_environment.env.id
-  resource_group_name          = azurerm_resource_group.rg.name
-  revision_mode                = "Single"
-
-  registry {
-    server               = azurerm_container_registry.acr.login_server
-    username             = azurerm_container_registry.acr.admin_username
-    password_secret_name = REDACTED
-  }
-
-  secret {
-    name  = REDACTED
-    value = azurerm_container_registry.acr.admin_password
-  }
-
-  secret {
-    name  = "database-url"
-    value = var.database_url
-  }
-
-  secret {
-    name  = "auth-secret"
-    value = var.auth_secret
-  }
-
-  secret {
-    name  = "resend-api-key"
-    value = var.resend_api_key != "" ? var.resend_api_key : "none"
-  }
-
-  secret {
-    name  = "uploadthing-token"
-    value = var.uploadthing_token != "" ? var.uploadthing_token : "none"
-  }
-
-  secret {
-    name  = "github-token"
-    value = var.github_token != "" ? var.github_token : "none"
-  }
-
-  secret {
-    name  = "fingerprint-salt"
-    value = var.fingerprint_salt
-  }
-
-  template {
-    container {
-      name   = "portfolio"
-      image  = var.container_image
-      cpu    = var.cpu_reservation
-      memory = var.memory_reservation
-
-      env {
-        name        = "DATABASE_URL"
-        secret_name = "database-url"
-      }
-
-      env {
-        name        = "AUTH_SECRET"
-        secret_name = "auth-secret"
-      }
-
-      env {
-        name  = "AUTH_URL"
-        value = var.auth_url != "" ? var.auth_url : "https://${var.app_name}.${azurerm_container_app_environment.env.default_domain}"
-      }
-
-      env {
-        name  = "NEXT_PUBLIC_SITE_URL"
-        value = var.next_public_site_url != "" ? var.next_public_site_url : "https://${var.app_name}.${azurerm_container_app_environment.env.default_domain}"
-      }
-
-      env {
-        name        = "FINGERPRINT_SALT"
-        secret_name = "fingerprint-salt"
-      }
-
-      env {
-        name        = "RESEND_API_KEY"
-        secret_name = "resend-api-key"
-      }
-
-      env {
-        name        = "UPLOADTHING_TOKEN"
-        secret_name = "uploadthing-token"
-      }
-
-      env {
-        name        = "GITHUB_TOKEN"
-        secret_name = "github-token"
-      }
-
-      env {
-        name  = "CONTACT_EMAIL_TO"
-        value = var.contact_email_to
-      }
-
-      env {
-        name  = "CONTACT_EMAIL_FROM"
-        value = var.contact_email_from
-      }
-
-      env {
-        name  = "BLOG_EMAIL_FROM"
-        value = var.blog_email_from
-      }
-
-      env {
-        name  = "PORT"
-        value = "3000"
-      }
+    application_stack {
+      node_version = "20-lts"
     }
   }
 
-  ingress {
-    allow_insecure_connections = false
-    external_enabled           = true
-    target_port                = 3000
-    traffic_weight {
-      percentage      = 100
-      latest_revision = true
-    }
-  }
-
-  tags = {
-    Environment = var.environment
-    Project     = var.app_name
+  app_settings = {
+    "NODE_ENV"             = "production"
+    "DATABASE_URL"         = var.database_url
+    "AUTH_SECRET"          = var.auth_secret
+    "AUTH_URL"             = var.auth_url != "" ? var.auth_url : "https://${var.app_name}.azurewebsites.net"
+    "NEXT_PUBLIC_SITE_URL" = var.next_public_site_url != "" ? var.next_public_site_url : "https://${var.app_name}.azurewebsites.net"
+    "FINGERPRINT_SALT"     = var.fingerprint_salt
+    "RESEND_API_KEY"       = var.resend_api_key
+    "UPLOADTHING_TOKEN"    = var.uploadthing_token
+    "GITHUB_TOKEN"         = var.github_token
+    "CONTACT_EMAIL_TO"     = var.contact_email_to
+    "CONTACT_EMAIL_FROM"   = var.contact_email_from
+    "BLOG_EMAIL_FROM"      = var.blog_email_from
+    "WEBSITES_PORT"        = "3000"
   }
 }
