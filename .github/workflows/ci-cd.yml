@@ -36,6 +36,8 @@ jobs:
         continue-on-error: true
 
       - name: Generate Prisma Client
+        env:
+          DATABASE_URL: "******localhost:5432/portfolio?schema=public"
         run: npx prisma generate
 
       - name: Run ESLint
